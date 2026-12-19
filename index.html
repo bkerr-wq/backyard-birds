@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b1b2b">
+<title>Backyard Birds Live</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/press-start-2p@5/index.css">
+<style>
+:root{--ink:#1b1b2b;--paper:#fff8e7;--gold:#ffd95a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family:'Press Start 2P',ui-monospace,monospace;color:var(--paper);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#c{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 12px) 12px 0;font-size:10px;line-height:1.6;pointer-events:none;text-shadow:2px 2px 0 rgba(0,0,0,.55)}
+#clock{pointer-events:auto;cursor:pointer}
+#clock small{display:block;font-size:7px;opacity:.75}
+.listen{display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;background:#ff5a4a;animation:blink 1.2s steps(1) infinite}
+.eq{display:flex;gap:2px;align-items:flex-end;height:10px}
+.eq i{display:block;width:3px;height:2px;background:var(--paper)}
+body:not(.live) .eq i{animation:eq .9s steps(4) infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%{height:2px}25%{height:9px}50%{height:4px}75%{height:7px}100%{height:3px}}
+@keyframes blink{50%{opacity:0}}
+#views{display:flex;gap:3px;pointer-events:auto;margin-top:-2px}
+#views button{font:inherit;font-size:7px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:6px 4px;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+#views button.on{background:var(--gold)}
+@media(max-width:420px){.eq{display:none}#views button{padding:6px 3px}}
+.badge{font-size:7px;background:var(--gold);color:var(--ink);padding:3px 4px;margin-top:4px;display:inline-block;text-shadow:none}
+body.live .badge{background:#ff5a4a;color:#fff}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}
+#ticker{pointer-events:auto;background:var(--ink);border:3px solid var(--paper);padding:8px;font-size:8px;line-height:1.6;margin-bottom:8px;min-height:38px;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+#ticker b{color:var(--gold);font-weight:normal}
+#prog{height:8px;background:#3a3a55;margin:-4px 0 8px;display:none;border:2px solid var(--paper)}#prog i{display:block;height:100%;width:0;background:var(--gold)}
+.btns{display:flex;gap:6px}
+.btn{pointer-events:auto;flex:1;font:inherit;font-size:8px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);padding:10px 4px;box-shadow:3px 3px 0 rgba(0,0,0,.45);cursor:pointer}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.45)}
+.btn.on{background:var(--gold)}
+#bLive{background:#ff5a4a;color:#fff}#bLive.on{background:var(--gold);color:var(--ink)}
+.btn.small{flex:0 0 42px}
+.tag{position:fixed;transform:translate(-50%,-100%);font-size:7px;background:var(--ink);color:var(--paper);border:2px solid var(--paper);padding:4px 5px;white-space:nowrap;pointer-events:none;animation:pop .25s steps(3)}
+@keyframes pop{from{transform:translate(-50%,-60%) scale(.4)}to{transform:translate(-50%,-100%) scale(1)}}
+#toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);font-size:10px;background:var(--gold);color:var(--ink);padding:8px 10px;border:3px solid var(--ink);display:none;pointer-events:none;text-align:center;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(15,15,30,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal.show{display:flex}
+.panel{background:var(--paper);color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 rgba(0,0,0,.5);padding:16px;width:100%;max-width:380px;max-height:86vh;overflow:auto;font-size:9px;line-height:1.8}
+.panel h2{font-size:11px;margin:0 0 12px;font-weight:normal}
+.panel p{margin:0 0 10px}
+.panel .x{float:right;cursor:pointer;font-size:10px}
+.big{display:block;margin:6px auto 12px;image-rendering:pixelated;width:144px;height:132px;background:#bfe3f2;border:3px solid var(--ink)}
+.stat{display:flex;justify-content:space-between;gap:8px;border-top:2px dashed #c9bfa5;padding:6px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cell{border:3px solid var(--ink);background:#e9e0c8;text-align:center;padding:6px 2px;font-size:6px;line-height:1.5;cursor:pointer}
+.cell canvas{width:48px;height:44px;image-rendering:pixelated;display:block;margin:0 auto 4px}
+.cell.no{background:#cfc6ad;color:#7d745e}
+.cell .star{color:#b8302a}
+.links{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.links a,.links button{display:block;text-align:center;font:inherit;font-size:8px;color:var(--ink);background:#e9e0c8;border:3px solid var(--ink);padding:12px 6px;text-decoration:none;box-shadow:3px 3px 0 rgba(0,0,0,.35);cursor:pointer}
+.links button.on{background:var(--gold)}
+#log .stat span:last-child{white-space:nowrap}
+input[type=range]{width:100%}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="top">
+  <div id="clock">--:--<small>BACKYARD</small></div>
+  <div id="views"><button data-v="yard">YARD</button><button data-v="beach">BEACH</button><button data-v="bush">BUSH</button><button data-v="camp">CAMP</button></div>
+  <div style="text-align:right">
+    <div class="listen"><span class="dot"></span><span id="lst">DEMO</span><span class="eq"><i></i><i></i><i></i><i></i></span></div>
+    <span class="badge" id="mode">DEMO</span>
+  </div>
+</div>
+
+<div class="bottom">
+  <div id="ticker">Tap LISTEN to hear real birds.</div><div id="prog"><i></i></div>
+  <div class="btns">
+    <button class="btn" id="bLive">LISTEN</button>
+    <button class="btn" id="bDex">BIRDEX</button>
+    <button class="btn" id="bWhistle">WHISTLE</button>
+    <button class="btn small" id="bHelp">?</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div class="modal" id="mCard"><div class="panel" id="card"></div></div>
+<div class="modal" id="mDex"><div class="panel"><span class="x" data-close>X</span><h2 id="dexTitle">BIRDEX</h2><div class="grid" id="dexGrid"></div></div></div>
+<div class="modal" id="mLog"><div class="panel"><span class="x" data-close>X</span><h2>HEARD TODAY</h2><div id="log"></div>
+<p style="margin-top:12px">How sure before a bird lands: <span id="thrN">50</span>%</p><input type="range" id="thr" min="20" max="90" step="5" value="50"></div></div>
+<div class="modal" id="mHelp"><div class="panel"><span class="x" data-close>X</span><h2>HOW IT WORKS</h2>
+<p>Tap LISTEN. The phone asks to use the microphone and your location. Allow both.</p>
+<p>The first time, it downloads the BirdNET bird-sound model (about 45 MB) while you have signal. After that it should work without signal.</p>
+<p>LIVE: every few seconds it listens to the last 3 seconds of sound. When BirdNET is sure enough, that bird lands with its real name, time and how sure it is. Your location makes it only suggest birds found around here.</p>
+<p>Tap the message box to see every bird heard today and change how sure it must be.</p>
+<p>Not listening? Birds land as pretend DEMO birds that suit the place and time. WHISTLE calls one in.</p>
+<p>On a bird's card: HEAR ITS REAL CALL, ATLAS OF LIVING AUSTRALIA, and WE SPOTTED ONE! for a real sighting (a red star in the Birdex).</p>
+<p>CAMP birds are all recorded within 10 km of Nattai and Thirlmere Lakes in the Atlas of Living Australia since 2015.</p>
+<p>Keep the phone still, screen on, mic facing the trees. Wind and talking make it harder.</p>
+<p style="font-size:7px">Bird sounds: BirdNET, K. Lisa Yang Center for Conservation Bioacoustics, Cornell Lab of Ornithology (CC BY-NC-SA 4.0). Browser version: github.com/georg95/birdnet-web.</p>
+</div></div>
+
+<script>
+(()=>{
+'use strict';
+// ---------- sprites (12 wide, facing right) ----------
+const SPR={
+ med:["............",".......HHH..","......HHEHK.","......HHHHKK","....BBBBB...","..BBWWWWBB..",".TBBWWWWBB..","TT.BBWWBBB..","T...BBBBB...",".....L.L....",".....L.L...."],
+ crest:["......CC....",".....C.HHH..","......HHEHK.","......HHHHKK","....BBBBB...","..BBWWWWBB..",".TBBWWWWBB..","TT.BBWWBBB..","T...BBBBB...",".....L.L....",".....L.L...."],
+ small:["............","............","......HHH...",".....HHEHK..","TT...HHHH...",".TT.BBBBB...","..TBBWWBB...","...BBWWBB...","....BBBB....",".....L.L....","............"],
+ kook:["............","......HHHH..",".....HHHEHH.",".....HDHHKKK",".....HHHHKK.","...BBBBBB...","..BBWWWWB...",".TBBWWWWB...","TT.BBWWBB...","T...BBBB....",".....L.L...."],
+ owl:["............","...HHHHHH...","..HHHHHHHH..","..HEEHHEEH..","..HEPHHPEH..","..HHHKKHHH..","..BBBBBBBB..","..BWBBBBWB..","..BWBTTBWB..","...BBBBBB...","....L..L...."],
+ wader:["............","........HH..",".......HEHKK","......HHHH..","....BBBBB...","..TBWWWWB...","...BBWWBB...","....BBBB....",".....L.L....",".....L.L....",".....L.L...."],
+ pelican:["............","......HHH...",".....HHEHKKK",".....HHHHKKK","......HH.KK.","..BBBBBBB...",".BBWWWWWBB..","TBBWWWWWBB..",".BBBBBBBB...","...L...L....","...L...L...."],
+ lyre:["............","T.......HH..","TT.....HEHK.",".T....HHHH..",".TT..BBBBB..","..TTBBWWBB..","...TBWWWBB..","....BBBBB...",".....L.L....",".....L.L....",".....L.L...."],
+ penguin:["............",".....HHH....","....HHEHK...","....HHHHKK..","....BTTB....","...BBTTTB...","...WBTTTB...","...WBTTTB...","....BTTB....","....LL.LL...","............"]
+};
+for(const k in SPR){const s=SPR[k];let f=0;s.forEach((r,i)=>{if(r.includes('L'))f=i});SPR[k].foot=f;}
+
+const SP=[
+ {id:'lori',name:'Rainbow Lorikeet',shape:'med',sc:{yard:12,bush:2},spots:['tree','hoist','log'],pal:{H:'#3550d8',B:'#2fa84f',W:'#1d7a3c',T:'#2fa84f',K:'#f0642a',E:'#111',L:'#888'}},
+ {id:'miner',name:'Noisy Miner',shape:'med',sc:{yard:10},spots:['tree','fence','ground','hoist'],pal:{H:'#7d7d7d',B:'#bdbdb8',W:'#8f8f8a',T:'#8f8f8a',K:'#f2c12e',E:'#f2c12e',L:'#e0b030'}},
+ {id:'myna',name:'Common Myna',shape:'med',sc:{yard:8},spots:['ground','fence','hoist'],pal:{H:'#1a1a1a',B:'#7a5a3a',W:'#5a4028',T:'#3a2a1a',K:'#f2c12e',E:'#f2c12e',L:'#f2c12e'}},
+ {id:'magpie',name:'Australian Magpie',shape:'med',sc:{yard:9,beach:2,bush:3},dawn:2,spots:['ground','fence','hoist','sand','log','tent'],pal:{H:'#161616',B:'#161616',W:'#f2f2f2',T:'#161616',K:'#cfd3d6',E:'#b5392b',L:'#222'}},
+ {id:'mlark',name:'Magpie-lark',shape:'med',sc:{yard:5},spots:['ground','fence','bath'],pal:{H:'#161616',B:'#f4f4f4',W:'#161616',T:'#161616',K:'#eee',E:'#f4f4f4',L:'#222'}},
+ {id:'rwattle',name:'Red Wattlebird',shape:'med',sc:{yard:7,bush:3},spots:['tree'],pal:{H:'#6e4b3a',B:'#8f6c56',W:'#5b3e2f',T:'#5b3e2f',K:'#2a2a2a',E:'#c0392b',L:'#c48a6a'}},
+ {id:'lwattle',name:'Little Wattlebird',shape:'med',sc:{yard:6,beach:2},spots:['tree','fence','dune'],pal:{H:'#5e5446',B:'#7d7262',W:'#4c4438',T:'#4c4438',K:'#2a2a2a',E:'#ddd',L:'#888'}},
+ {id:'raven',name:'Little Raven',shape:'med',sc:{yard:5,beach:2,bush:2},spots:['hoist','fence','ground','sand','rock','tent'],pal:{H:'#1d1d2b',B:'#1d1d2b',W:'#2e2e48',T:'#1d1d2b',K:'#111',E:'#f5f5f5',L:'#111'}},
+ {id:'dove',name:'Spotted Dove',shape:'med',sc:{yard:5},spots:['ground','fence','hoist'],pal:{H:'#a8968e',B:'#c6a99b',W:'#8d786c',T:'#6e5d55',K:'#3a3a3a',E:'#e07b39',L:'#c0505a'}},
+ {id:'crestpig',name:'Crested Pigeon',shape:'crest',sc:{yard:4},spots:['ground','fence','hoist'],pal:{H:'#a9a4a0',B:'#b9aea6',W:'#8a8a7a',T:'#6e6a66',K:'#333',E:'#e0503a',L:'#c0505a',C:'#5a5652'}},
+ {id:'fairy',name:'Superb Fairywren',shape:'small',sc:{yard:4,beach:3,bush:4},spots:['ground','fence','bath','dune','log'],pal:{H:'#2e7cf0',B:'#22263a',W:'#8a6a4a',T:'#1f3fa6',K:'#111',E:'#111',L:'#7a5a3a'}},
+ {id:'silver',name:'Silvereye',shape:'small',sc:{yard:4,beach:2},spots:['tree','bath','dune'],pal:{H:'#a3b84e',B:'#cfc6b0',W:'#748f3c',T:'#748f3c',K:'#555',E:'#fff',L:'#777'}},
+ {id:'willie',name:'Willie Wagtail',shape:'small',sc:{yard:4,bush:2},spots:['fence','ground','hoist','log','tent'],pal:{H:'#141414',B:'#f4f4f4',W:'#141414',T:'#141414',K:'#111',E:'#fff',L:'#222'}},
+ {id:'rosella',name:'Eastern Rosella',shape:'med',sc:{yard:3,bush:2},spots:['tree','ground'],pal:{H:'#d82c2c',B:'#f1d33a',W:'#2a2a2a',T:'#2f7fd0',K:'#e6e6e6',E:'#111',L:'#888'}},
+ {id:'galah',name:'Galah',shape:'crest',sc:{yard:3},spots:['ground','hoist','fence'],pal:{H:'#f3b9c9',B:'#e2607e',W:'#a3a8b0',T:'#a3a8b0',K:'#eee',E:'#111',L:'#999',C:'#f6d0dc'}},
+ {id:'cocky',name:'Sulphur-crested Cockatoo',shape:'crest',sc:{yard:4,bush:3},spots:['tree','hoist'],pal:{H:'#fafafa',B:'#f2f2f2',W:'#e3e3e3',T:'#e3e3e3',K:'#333',E:'#111',L:'#555',C:'#ffd60a'}},
+ {id:'kooka',name:'Laughing Kookaburra',shape:'kook',sc:{yard:1,bush:6},dawn:4,spots:['hoist','fence','tree','log','tent'],pal:{H:'#efe8d8',B:'#e8dfcb',W:'#6b4a2f',T:'#9a5f2b',K:'#2a2a2a',E:'#111',D:'#5a3d25',L:'#777'}},
+ {id:'boobook',name:'Southern Boobook',shape:'owl',night:true,sc:{yard:5,bush:4,beach:1},spots:['tree','hoist','rock'],pal:{H:'#6b4a32',B:'#7a5a40',W:'#5a3d28',T:'#e8dccb',E:'#f2c12e',P:'#111',K:'#333',L:'#c9b28a'}},
+ {id:'frog',name:'Tawny Frogmouth',shape:'owl',night:true,sc:{yard:3,bush:3},spots:['tree'],pal:{H:'#8c8780',B:'#9a948c',W:'#6f6a63',T:'#bdb6ab',E:'#f2a12e',P:'#111',K:'#4a4540',L:'#777'}},
+ {id:'sgull',name:'Silver Gull',shape:'med',sc:{beach:12},spots:['sand','post','rock'],pal:{H:'#fafafa',B:'#fafafa',W:'#a9b3bc',T:'#222',K:'#d23a2a',E:'#f4f4f4',L:'#d23a2a'}},
+ {id:'pgull',name:'Pacific Gull',shape:'med',sc:{beach:4},spots:['sand','rock','post'],pal:{H:'#fafafa',B:'#fafafa',W:'#1c1c1c',T:'#1c1c1c',K:'#f2c12e',E:'#f4f4f4',L:'#e8c070'}},
+ {id:'pied',name:'Pied Oystercatcher',shape:'wader',sc:{beach:6},spots:['sand','rock'],pal:{H:'#151515',B:'#f4f4f4',W:'#151515',T:'#151515',K:'#e8462e',E:'#e8462e',L:'#e88a9a'}},
+ {id:'sooty',name:'Sooty Oystercatcher',shape:'wader',sc:{beach:3},spots:['rock'],pal:{H:'#151515',B:'#151515',W:'#262626',T:'#151515',K:'#e8462e',E:'#e8462e',L:'#e88a9a'}},
+ {id:'hooded',name:'Hooded Plover',shape:'small',sc:{beach:3},spots:['sand'],pal:{H:'#151515',B:'#f4f4f4',W:'#cbbba2',T:'#151515',K:'#e8462e',E:'#e8462e',L:'#e8a070'}},
+ {id:'tern',name:'Crested Tern',shape:'crest',sc:{beach:6},spots:['post','sand','rock'],pal:{H:'#fafafa',B:'#fafafa',W:'#b8c0c8',T:'#b8c0c8',K:'#f2c12e',E:'#111',L:'#222',C:'#151515'}},
+ {id:'pelican',name:'Australian Pelican',shape:'pelican',sc:{beach:4},spots:['post','rock','sand'],pal:{H:'#fafafa',B:'#fafafa',W:'#1c1c1c',T:'#1c1c1c',K:'#f2b6a0',E:'#f2c12e',L:'#9aa0a6'}},
+ {id:'cormo',name:'Little Pied Cormorant',shape:'med',sc:{beach:5},spots:['post','rock'],pal:{H:'#151515',B:'#f4f4f4',W:'#151515',T:'#151515',K:'#e8d070',E:'#111',L:'#222'}},
+ {id:'heron',name:'White-faced Heron',shape:'wader',sc:{beach:3},spots:['rock','sand'],pal:{H:'#f4f4f4',B:'#8a9aaa',W:'#6f7f8f',T:'#6f7f8f',K:'#222',E:'#f2c12e',L:'#d8c060'}},
+ {id:'lapwing',name:'Masked Lapwing',shape:'wader',sc:{beach:3},spots:['sand','dune'],pal:{H:'#151515',B:'#f4f4f4',W:'#a89880',T:'#151515',K:'#f2d43a',E:'#f2d43a',L:'#c06060'}},
+ {id:'nhh',name:'New Holland Honeyeater',shape:'small',sc:{beach:4,bush:2},spots:['dune','tree'],pal:{H:'#151515',B:'#f4f4f4',W:'#e8c22e',T:'#151515',K:'#111',E:'#fff',L:'#444'}},
+ {id:'penguin',name:'Little Penguin',shape:'penguin',night:true,sc:{beach:6},spots:['sand'],pal:{H:'#3a5a8a',B:'#3a5a8a',W:'#2a4a7a',T:'#f4f4f4',K:'#222',E:'#ddd',L:'#f0c0b0'}},
+ {id:'lyre',name:'Superb Lyrebird',shape:'lyre',sc:{bush:5},dawn:2,spots:['ground','log'],pal:{H:'#5a4a3a',B:'#6e5a46',W:'#5a4632',T:'#8a6a4a',K:'#222',E:'#ddd',L:'#444'}},
+ {id:'robin',name:'Eastern Yellow Robin',shape:'small',sc:{bush:6},spots:['tree','log','tent','ground'],pal:{H:'#8a8f96',B:'#f2d43a',W:'#6f747a',T:'#6f747a',K:'#222',E:'#111',L:'#444'}},
+ {id:'shrike',name:'Grey Shrike-thrush',shape:'med',sc:{bush:5},dawn:2,spots:['tree','log','ground'],pal:{H:'#8a8a88',B:'#a8a49c',W:'#7a6a5a',T:'#7a7470',K:'#333',E:'#ddd',L:'#666'}},
+ {id:'crimson',name:'Crimson Rosella',shape:'med',sc:{bush:7},spots:['tree','ground','log'],pal:{H:'#c8202a',B:'#c8202a',W:'#2a4ab0',T:'#3a5ad0',K:'#e6e6e6',E:'#111',L:'#888'}},
+ {id:'whip',name:'Eastern Whipbird',shape:'crest',sc:{bush:4},spots:['ground','log'],pal:{H:'#161616',B:'#4a5a32',W:'#3a4a28',T:'#3a4a28',K:'#111',E:'#f4f4f4',L:'#555',C:'#161616'}},
+ {id:'ytbc',name:'Yellow-tailed Black-Cockatoo',shape:'crest',sc:{bush:3},spots:['tree'],pal:{H:'#1a1a1a',B:'#1a1a1a',W:'#2a2a2a',T:'#f2d43a',K:'#ddd',E:'#111',L:'#444',C:'#1a1a1a'}},
+ {id:'gang',name:'Gang-gang Cockatoo',shape:'crest',sc:{bush:2},spots:['tree'],pal:{H:'#d8302a',B:'#6a6e74',W:'#55595f',T:'#55595f',K:'#ddd',E:'#111',L:'#555',C:'#d8302a'}},
+ {id:'king',name:'Australian King-Parrot',shape:'med',sc:{bush:4},spots:['tree','tent','log'],pal:{H:'#e0402a',B:'#e0402a',W:'#2f9a4a',T:'#1f6a8a',K:'#e6c0a0',E:'#111',L:'#888'}},
+ {id:'fantail',name:'Grey Fantail',shape:'small',sc:{bush:5},spots:['tree','tent','log'],pal:{H:'#6a6e74',B:'#d8d0c0',W:'#55595f',T:'#55595f',K:'#222',E:'#fff',L:'#444'}},
+ {id:'creeper',name:'White-throated Treecreeper',shape:'small',sc:{bush:3},spots:['tree','log'],pal:{H:'#6b5a48',B:'#e8dccb',W:'#5a4a38',T:'#5a4a38',K:'#222',E:'#111',L:'#444'}},
+ {id:'powerful',name:'Powerful Owl',shape:'owl',night:true,sc:{bush:3},spots:['tree'],pal:{H:'#5a4632',B:'#e8dccb',W:'#4a3626',T:'#c8b496',E:'#f2c12e',P:'#111',K:'#555',L:'#c9b28a'}}
+];
+// camp near Nattai NP and Thirlmere Lakes: Atlas of Living Australia records within 10 km, 2015 to 2026
+const CSP='tree log tent ground'.split(' ');
+SP.push(
+ {id:'yfhe',name:'Yellow-faced Honeyeater',shape:'small',sc:{},spots:CSP,pal:{H:'#6e6a58',B:'#9a9478',W:'#6e6a50',T:'#6e6a50',K:'#222',E:'#f2d43a',L:'#555'}},
+ {id:'spine',name:'Eastern Spinebill',shape:'small',sc:{},spots:CSP,pal:{H:'#161616',B:'#c8743a',W:'#5a5a5e',T:'#161616',K:'#222',E:'#c0392b',L:'#444'}},
+ {id:'pard',name:'Spotted Pardalote',shape:'small',sc:{},spots:CSP,pal:{H:'#1a1a1a',B:'#f2c83a',W:'#2a2a2a',T:'#c0392b',K:'#222',E:'#fff',L:'#444'}},
+ {id:'bell',name:'Bell Miner',shape:'small',sc:{},spots:CSP,pal:{H:'#7a8a3a',B:'#9aaa4a',W:'#6a7a30',T:'#6a7a30',K:'#f2a12e',E:'#c0392b',L:'#e08a2a'}},
+ {id:'swallow',name:'Welcome Swallow',shape:'small',sc:{},spots:['tent','log','ground'],pal:{H:'#c8603a',B:'#e8dccb',W:'#1f2a4a',T:'#1f2a4a',K:'#111',E:'#111',L:'#333'}},
+ {id:'yt',name:'Yellow-tufted Honeyeater',shape:'small',sc:{},spots:CSP,pal:{H:'#161616',B:'#e8c22e',W:'#6a7a30',T:'#6a7a30',K:'#111',E:'#f2d43a',L:'#444'}},
+ {id:'thorn',name:'Brown Thornbill',shape:'small',sc:{},spots:CSP,pal:{H:'#8a6a48',B:'#c8b89a',W:'#6e5438',T:'#6e5438',K:'#333',E:'#c0392b',L:'#555'}},
+ {id:'finch',name:'Red-browed Finch',shape:'small',sc:{},spots:['ground','log','tent'],pal:{H:'#8a8f96',B:'#7a8a3a',W:'#6a7a30',T:'#b8302a',K:'#d8302a',E:'#d8302a',L:'#c09080'}},
+ {id:'curra',name:'Pied Currawong',shape:'med',sc:{},spots:CSP,pal:{H:'#141414',B:'#141414',W:'#f4f4f4',T:'#141414',K:'#222',E:'#f2d43a',L:'#222'}},
+ {id:'araven',name:'Australian Raven',shape:'med',sc:{},spots:CSP,pal:{H:'#1a1a28',B:'#1a1a28',W:'#2a2a44',T:'#1a1a28',K:'#111',E:'#f5f5f5',L:'#111'}},
+ {id:'butcher',name:'Grey Butcherbird',shape:'med',sc:{},spots:CSP,pal:{H:'#161616',B:'#f0f0f0',W:'#7a7e84',T:'#3a3a3a',K:'#9aa0a6',E:'#5a3a2a',L:'#444'}},
+ {id:'bronze',name:'Common Bronzewing',shape:'med',sc:{},spots:['ground','log'],pal:{H:'#a8968e',B:'#c6a99b',W:'#b08a3a',T:'#6e5d55',K:'#333',E:'#222',L:'#c0505a'}},
+ {id:'bower',name:'Satin Bowerbird',shape:'med',sc:{},spots:CSP,pal:{H:'#1a1e4a',B:'#1a1e4a',W:'#24285a',T:'#1a1e4a',K:'#e8e0a0',E:'#8a5ad8',L:'#c8b890'}},
+ {id:'woodduck',name:'Australian Wood Duck',shape:'med',sc:{},spots:['ground'],pal:{H:'#6a4a32',B:'#a8a49c',W:'#7a7470',T:'#2a2a2a',K:'#333',E:'#111',L:'#333'}},
+ {id:'owlet',name:'Australian Owlet-nightjar',shape:'owl',night:true,sc:{},spots:['tree','log'],pal:{H:'#6a6e74',B:'#8a8e94',W:'#55595f',T:'#c8c4bc',E:'#3a3a3a',P:'#111',K:'#333',L:'#c9b28a'}}
+);
+const ALA={yfhe:1017,cocky:815,spine:921,fairy:733,robin:781,creeper:792,magpie:615,pard:846,fantail:816,crimson:730,kooka:567,bell:438,woodduck:434,shrike:622,thorn:697,swallow:394,yt:377,mlark:368,miner:367,rosella:363,curra:360,lori:345,araven:342,bronze:329,finch:312,king:308,galah:301,butcher:297,whip:282,nhh:280,willie:271,gang:256,myna:253,lwattle:234,bower:219,rwattle:192,crestpig:171,ytbc:171,silver:162,lyre:154,frog:120,boobook:85,owlet:32,powerful:21};
+for(const id in ALA){const s=SP.find(x=>x.id===id);s.sc.camp=Math.max(1,Math.round(ALA[id]/60));s.ala=ALA[id]}
+
+// ---------- state ----------
+const KEY='backyard-birds-v1';
+let store={seen:{},day:'',counts:{},last:{},spot:{},extra:{},log:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.seen)store=Object.assign(store,s)}catch(e){}
+for(const k of ['spot','extra'])if(!store[k])store[k]={};if(!store.log)store.log=[];
+const SCENES={yard:'BACKYARD',beach:'BEACH',bush:'BUSH',camp:'CAMP NATTAI'};let scene='camp';try{const sc=localStorage.getItem(KEY+'-scene');if(SCENES[sc])scene=sc}catch(e){}
+let anim={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+let warp=0;const now=()=>new Date(Date.now()+warp);
+const hourF=d=>d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;
+const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const fmt=d=>{let h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+ap};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// birds BirdNET hears that have no hand-drawn sprite get a generated one
+const norm=s=>String(s).toLowerCase().replace(/gray/g,'grey').replace(/[^a-z]/g,'');
+function hashPal(name){let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))>>>0;const hue=h%360,c=(l,s)=>`hsl(${hue},${s}%,${l}%)`;
+  return{H:c(30,30),B:c(62,35),W:c(40,30),T:c(35,30),K:'#333',E:'#111',L:'#666',C:c(30,30),D:c(25,30),P:'#111'}}
+function addExtra(name,sci){const id='x_'+norm(name);let s=SP.find(x=>x.id===id);if(s)return s;
+  s={id,name,sci,shape:/owl|boobook|frogmouth|nightjar/i.test(name)?'owl':/wren|thornbill|pardalote|finch|robin|silvereye|fantail|warbler|gerygone|scrubwren|spinebill|whistler|swallow|martin/i.test(name)?'small':/heron|egret|ibis|lapwing|plover|stilt|sandpiper|crane/i.test(name)?'wader':/cockatoo|corella|galah/i.test(name)?'crest':'med',
+     sc:{},spots:['tree','log','tent','ground','fence','hoist','sand','rock','post','dune','bath'],pal:hashPal(name),gen:true};
+  SP.push(s);store.extra[id]={name,sci};save();return s}
+for(const id in store.extra){const e=store.extra[id];addExtra(e.name,e.sci)}
+// BirdNET uses eBird names; these three have different Australian names
+const AKA={manedduck:'australianwoodduck',redbrowedfiretail:'redbrowedfinch',greatcrestedtern:'crestedtern'};
+const findSp=name=>{const k=AKA[norm(name)]||norm(name);return SP.find(s=>norm(s.name)===k)};
+
+// ---------- canvas ----------
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=128;let H=228,G,F,HZ;
+let sky=document.createElement('canvas'),fg=document.createElement('canvas');
+let perches=[],stars=[],windows=[],clouds=[];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const lerp=(a,b,t)=>a+(b-a)*t;
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],t)));
+const css=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+
+function layout(){
+  H=Math.max(190,Math.min(300,Math.round(W*innerHeight/innerWidth)));
+  cv.width=W;cv.height=H;sky.width=fg.width=W;sky.height=fg.height=H;
+  G=H-78;F=G-26;HZ=F-20;
+  buildFg();buildSky(true);
+}
+const SKY=[[0,'#101640','#262a5c'],[4.8,'#151c4c','#3a3570'],[6,'#3b4a8f','#f29a6b'],[7.5,'#5fa8e6','#bfe3f2'],[13,'#4a9be6','#bfe6f5'],[19,'#5b8fd6','#f5c48a'],[20.4,'#3a3f80','#f07a5a'],[21.3,'#18205a','#30306a'],[24,'#101640','#262a5c']];
+function skyCols(h){for(let i=0;i<SKY.length-1;i++){const a=SKY[i],b=SKY[i+1];if(h>=a[0]&&h<b[0]){const t=(h-a[0])/(b[0]-a[0]);return[mix(hex(a[1]),hex(b[1]),t),mix(hex(a[2]),hex(b[2]),t)]}}return[hex(SKY[0][1]),hex(SKY[0][2])]}
+function darkness(h){if(h<4.8||h>=21.3)return 1;if(h<7)return 1-(h-4.8)/2.2;if(h<19.4)return 0;return (h-19.4)/1.9}
+const BAY=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+let lastSky=0;
+function buildSky(force){
+  const t=performance.now();if(!force&&t-lastSky<20000)return;lastSky=t;
+  const h=hourF(now()),[top,bot]=skyCols(h),s=sky.getContext('2d'),img=s.createImageData(W,H),d=img.data,L=7;
+  for(let y=0;y<H;y++){const tt=Math.min(1,y/HZ);for(let x=0;x<W;x++){const v=tt*L+BAY[y&3][x&3]/16-.5;const q=Math.max(0,Math.min(L,Math.round(v)))/L;const c=mix(top,bot,q);const i=(y*W+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}}
+  s.putImageData(img,0,0);
+  if(h>=6&&h<20.5){const p=(h-6)/14.5,x=8+p*112,y=HZ-Math.sin(Math.PI*p)*(HZ-26);disc(s,x,y,8,'rgba(255,233,160,.35)');disc(s,x,y,6,'#ffd95a');}
+  else{const p=((h-20.5+24)%24)/9.5,x=10+p*108,y=HZ-Math.sin(Math.PI*p)*(HZ-24);disc(s,x,y,5,'#f2f0e0');disc(s,x+2,y-1,4,css(mix(top,bot,Math.min(1,y/HZ))));}
+}
+function disc(c,cx,cy,r,col){c.fillStyle=col;for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y));c.fillRect(Math.round(cx-w),Math.round(cy+y),w*2+1,1)}}
+function line(c,x0,y0,x1,y1,col,th){c.fillStyle=col;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++){const x=Math.round(lerp(x0,x1,i/n)),y=Math.round(lerp(y0,y1,i/n));c.fillRect(x,y,th,th)}}
+
+function buildFg(){
+  const c=fg.getContext('2d'),r=rng(7);c.clearRect(0,0,W,H);perches=[];windows=[];anim={};
+  const P=(x,y,spot)=>perches.push({x:Math.round(x),y:Math.round(y),spot});
+  const blade=(x0,y0,ang,len,col,droop)=>{c.fillStyle=col;for(let i=0;i<len;i++){c.fillRect(Math.round(x0+Math.cos(ang)*i),Math.round(y0-Math.sin(ang)*i+(droop||0)*i*i/len),1,1)}};
+  const spinifex=(x,y,w,h)=>{const a=w/2;for(let k=0;k<w*6;k++){const ang=.1*Math.PI+r()*.8*Math.PI,co=Math.cos(ang),si=Math.sin(ang),R=1/Math.sqrt((co/a)**2+(si/h)**2)*(.7+r()*.35);const bx=x+(r()-.5)*w*.25;blade(bx,y,ang,Math.round(R),['#a8a24e','#8c8c42','#bdb562','#76783a'][k%4]);c.fillStyle='#e2d58c';c.fillRect(Math.round(bx+co*R),Math.round(y-si*R),1,1)}};
+  const tussock=(x,y,h)=>{for(let k=0;k<22;k++){const ang=.3*Math.PI+r()*.4*Math.PI;blade(x+(r()-.5)*3,y,ang,Math.round(h*(.55+r()*.45)),['#8fa05a','#a9ab66','#c2b97a'][k%3],.25)}
+    for(let k=0;k<4;k++){const sx=x+(r()-.5)*5,L=Math.round(h*(1.2+r()*.4));blade(sx,y,Math.PI/2+(r()-.5)*.3,L,'#b9a874');c.fillStyle='#d8c08a';for(let j=0;j<3;j++)c.fillRect(Math.round(sx)+(j%2),Math.round(y-L+j),1,1)}};
+  const lomandra=(x,y,h)=>{for(let k=0;k<16;k++){const ang=.15*Math.PI+r()*.7*Math.PI;blade(x+(r()-.5)*2,y,ang,Math.round(h*(.7+r()*.4)),k%3?'#3f6b3a':'#5d8a4a',.8)}};
+  const dome=(x,y,w,h,cols)=>{const a=w/2;for(let yy=0;yy<h;yy++){const ww=Math.round(a*Math.sqrt(1-(yy/h)**2));for(let xx=-ww;xx<=ww;xx++){c.fillStyle=cols[(xx+yy+(r()<.3?1:0))&1];c.fillRect(x+xx,y-yy,1,1)}}};
+  const grevillea=(x,y,w,h)=>{dome(x,y,w,h,['#3d5a36','#567a45']);for(let k=0;k<7;k++){const fx=Math.round(x+(r()-.5)*w*.75),fy=Math.round(y-2-r()*(h-3));c.fillStyle='#d9442e';c.fillRect(fx,fy,2,2);c.fillStyle='#f08a3a';c.fillRect(fx+2,fy-1,1,1)}};
+  const banksia=(x,y,w,h)=>{dome(x,y,w,h,['#4a6b3e','#3a5532']);for(let k=0;k<4;k++){const fx=Math.round(x+(r()-.5)*w*.6),fy=Math.round(y-3-r()*(h-5));c.fillStyle='#e3b23a';c.fillRect(fx,fy-2,2,4);c.fillStyle='#c98f2a';c.fillRect(fx,fy+1,2,1)}};
+  const glyphs={A:['.X.','X.X','XXX','X.X','X.X'],O:['XXX','X.X','X.X','X.X','XXX']};
+  const letter=(x,y,g)=>{c.fillStyle='#fff8e7';glyphs[g].forEach((row,j)=>{for(let i=0;i<3;i++)if(row[i]==='X')c.fillRect(x+i,y+j,1,1)})};
+  const eucalypt=(tx,base,m)=>{
+    const ty=base-106,bend=y=>Math.round(Math.sin((base-y)/28)*2*m);
+    for(let y=ty;y<base+2;y++){const p=(base-y)/(base-ty),w=Math.max(3,Math.round(7-p*4)),x0=tx+bend(y)-Math.floor(w/2);c.fillStyle='#ece4d4';c.fillRect(x0,y,w,1);c.fillStyle='#cbbfa9';c.fillRect(x0,y,1,1);if(w>3){c.fillStyle='#fbf7ee';c.fillRect(x0+w-2,y,1,1)}}
+    for(let i=0;i<34;i++){const y=ty+6+Math.floor(r()*(base-ty-8)),p=(base-y)/(base-ty),w=Math.max(3,Math.round(7-p*4));c.fillStyle=['#d9b48a','#b8b2a6','#e3c9b8','#c9a27a'][i%4];c.fillRect(tx+bend(y)-Math.floor(w/2)+1+Math.floor(r()*(w-2)),y,1+(r()<.4?1:0),2+Math.floor(r()*3))}
+    c.fillStyle='#e2d8c4';c.fillRect(tx+bend(base)-5,base-1,11,3);c.fillStyle='#a07850';c.fillRect(tx+bend(base)-7,base+1,4,1);c.fillRect(tx+bend(base)+4,base+1,3,1);
+    const qp=(b,t)=>[(1-t)*(1-t)*b[0]+2*(1-t)*t*b[2]+t*t*b[4],(1-t)*(1-t)*b[1]+2*(1-t)*t*b[3]+t*t*b[5]];
+    const br=[[tx+bend(base-62),base-62,tx+m*16,base-66,tx+m*26,base-86],[tx+bend(base-76),base-76,tx-m*12,base-78,tx-m*20,base-98],[tx+bend(ty+6),ty+6,tx+m*10,ty,tx+m*18,ty-16],[tx+bend(ty+4),ty+4,tx-m*8,ty-2,tx-m*15,ty-18],[tx+bend(ty),ty,tx,ty-14,tx+m*4,ty-28]];
+    br.forEach(b=>{for(let i=0;i<=40;i++){const t=i/40,[x,y]=qp(b,t),th=t<.55?2:1;c.fillStyle='#e4dac8';c.fillRect(Math.round(x),Math.round(y),th,th)}});
+    c.fillStyle='#a07850';for(let i=0;i<9;i++)c.fillRect(tx+bend(base-74)+3*m,base-74+i,1,1);for(let i=0;i<6;i++)c.fillRect(tx+bend(base-60)-3*m,base-60+i,1,1);
+    const canopy=(cx,cy,rx,ry)=>{for(let k=0;k<rx*ry*1.6;k++){const a=r()*6.28,d=Math.sqrt(r()),x=Math.round(cx+Math.cos(a)*d*rx),y=Math.round(cy+Math.sin(a)*d*ry),up=y<cy;const cols=up?['#a3b89a','#7d9a86','#8fa98c']:['#5f7a52','#44593c','#6e8a6a'];c.fillStyle=cols[k%3];const len=2+Math.floor(r()*3);c.fillRect(x,y,1,len);if(r()<.08){c.fillStyle='#8a6a48';c.fillRect(x,y+len,1,1)}}};
+    br.forEach(b=>{canopy(b[4],b[5]-1,10,6);const mm=qp(b,.72);canopy(Math.round(mm[0]),Math.round(mm[1])-3,6,4)});
+    br.forEach((b,i)=>{if(i<4){const[x,y]=qp(b,.58);P(x,y,'tree')}});
+  };
+
+  if(scene==='beach'){
+    const seaTop=HZ,shore=F+8;
+    for(let y=seaTop;y<shore;y++){const t=(y-seaTop)/(shore-seaTop);c.fillStyle=css(mix(hex('#2a5f8a'),hex('#4fa3c8'),t));c.fillRect(0,y,W,1)}
+    c.fillStyle='#4a5e52';for(let x=86;x<W;x++){const hh=Math.round(7*Math.sin(Math.min(1,(x-86)/30)*Math.PI/2));c.fillRect(x,seaTop-hh,1,hh)}
+    c.fillStyle='#f4f4f4';c.fillRect(110,seaTop-17,3,10);c.fillStyle='#d23a2a';c.fillRect(110,seaTop-19,3,2);c.fillRect(109,seaTop-20,5,1);
+    anim.light=[111,seaTop-18];
+    for(let i=0;i<30;i++){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(Math.floor(r()*W),seaTop+2+Math.floor(r()*(shore-seaTop-4)),2,1)}
+    c.fillStyle='#c9a878';c.fillRect(0,shore,W,4);c.fillStyle='#e8d29a';c.fillRect(0,shore+4,W,H-shore-4);
+    for(let i=0;i<300;i++){c.fillStyle=r()<.5?'#d8bf86':'#f4e2ae';c.fillRect(Math.floor(r()*W),shore+4+Math.floor(r()*(H-shore-4)),1,1)}
+    anim.shore=shore;
+    [56,66,76].forEach((x,i)=>{const top=F-6+i;c.fillStyle='#6e5238';c.fillRect(x,top,3,shore-top+2);c.fillStyle='#8a6a48';c.fillRect(x,top,1,shore-top+2);P(x+1,top,'post')});
+    c.fillStyle='#6f6a64';for(let x=96;x<W;x++){const hh=Math.round(10+4*Math.sin((x-96)/5)+2*Math.sin(x*1.7));c.fillRect(x,shore+6-hh,1,hh)}
+    for(let i=0;i<40;i++){c.fillStyle=r()<.5?'#8a847c':'#55504a';c.fillRect(96+Math.floor(r()*32),shore-6+Math.floor(r()*10),1,1)}
+    c.fillStyle='#3e6a4a';for(let i=0;i<14;i++)c.fillRect(96+Math.floor(r()*32),shore+3+Math.floor(r()*3),1,1);
+    [102,112,122].forEach(x=>P(x,shore+6-Math.round(10+4*Math.sin((x-96)/5)+2*Math.sin(x*1.7)),'rock'));
+    for(let x=0;x<48;x++){const hh=Math.round(22*Math.sin(Math.min(1,(48-x)/48)*Math.PI/2));c.fillStyle='#dcc38a';c.fillRect(x,G-hh+4,1,hh+2)}
+    spinifex(10,G-14,18,8);spinifex(30,G-6,16,7);dome(42,G+4,10,6,['#8a9a8a','#a0b0a0']);lomandra(4,G-12,7);
+    P(20,G-16,'dune');P(36,G-8,'dune');
+    const towel=(x,y,col,stripe,g)=>{c.fillStyle=col;c.fillRect(x,y,15,7);c.fillStyle=stripe;c.fillRect(x+1,y,1,7);c.fillRect(x+13,y,1,7);letter(x+6,y+1,g)};
+    towel(54,G+6,'#d94c4c','#f2d33a','A');towel(78,G+10,'#4c7fd9','#fff8e7','O');
+    c.fillStyle='#e8462e';c.fillRect(100,G+6,5,5);c.fillRect(99,G+5,7,1);c.fillStyle='#f2d33a';c.fillRect(106,G+1,1,9);c.fillRect(105,G+9,3,2);
+    [16,48,70,94,116,30].forEach((x,i)=>P(x,G+6+(i*5)%10,'sand'));
+  }
+  else if(scene==='bush'||scene==='camp'){
+    for(let x=0;x<W;x++){const h1=Math.round(14+6*Math.sin(x/17)+3*Math.sin(x/5.3));c.fillStyle='#7b8fb0';c.fillRect(x,HZ-h1+8,1,h1+20)}
+    for(let x=0;x<W;x++){const h2=Math.round(10+5*Math.sin(x/11+2)+2*Math.sin(x/3.7));c.fillStyle='#5a7a6a';c.fillRect(x,F+2-h2,1,h2+20)}
+    c.fillStyle='#8a6e4a';c.fillRect(0,F+4,W,H-F-4);
+    for(let i=0;i<420;i++){c.fillStyle=['#6e5638','#a8865a','#7a8a4a','#c9a06a'][i%4];c.fillRect(Math.floor(r()*W),F+4+Math.floor(r()*(H-F-4)),r()<.3?2:1,1)}
+    tussock(40,F+6,8);lomandra(60,F+7,7);tussock(100,F+5,8);grevillea(84,F+8,12,7);
+    eucalypt(20,G+2,1);eucalypt(114,G-2,-1);
+    const smallGum=(x,base,h,m)=>{c.fillStyle='#cfc8b8';for(let y=base-h;y<base;y++)c.fillRect(x+Math.round(Math.sin((base-y)/12)*m),y,y>base-h*.4?2:1,1);
+      line(c,x,base-h*.6,x+m*7,base-h*.85,'#cfc8b8',1);line(c,x,base-h*.75,x-m*6,base-h*.95,'#cfc8b8',1);
+      [[x+m*7,base-h*.88,7,4],[x-m*6,base-h*.98,6,4],[x,base-h-2,8,5]].forEach(([cx,cy,rx,ry])=>{for(let k=0;k<rx*ry*1.4;k++){const a=r()*6.28,d=Math.sqrt(r());c.fillStyle=['#4e6a5a','#5f7a68','#3e5848'][k%3];c.fillRect(Math.round(cx+Math.cos(a)*d*rx),Math.round(cy+Math.sin(a)*d*ry),1,2)}})};
+    smallGum(44,F+8,42,1);smallGum(62,F+6,34,-1);smallGum(78,F+9,46,1);smallGum(94,F+7,30,-1);
+    const treeFern=(x,base,h)=>{c.fillStyle='#4a3a2a';c.fillRect(x-1,base-h,3,h);for(let i=0;i<h;i+=2){c.fillStyle=i%4?'#5e4a34':'#3a2c1e';c.fillRect(x-1+(i%3),base-h+i,1,1)}
+      for(let k=0;k<12;k++){const ang=.05*Math.PI+k/11*.9*Math.PI+(r()-.5)*.1;blade(x,base-h,ang,12+Math.floor(r()*5),k%2?'#4f7a3a':'#6a9a48',1.6)}};
+    treeFern(52,G-2,20);treeFern(86,G+1,15);
+    const wattle=(x,y,w,h)=>{dome(x,y,w,h,['#5a7a3a','#4a6a30']);for(let k=0;k<w*2;k++){c.fillStyle=r()<.7?'#f2d33a':'#ffe680';c.fillRect(Math.round(x+(r()-.5)*w*.9),Math.round(y-1-r()*(h-1)),1,1)}};
+    wattle(70,G+2,14,9);wattle(6,G+4,12,8);
+    const sx=56,sy=G+12;
+    c.fillStyle='#6e6a44';c.fillRect(sx,sy-4,26,5);c.fillStyle='#8a865a';c.fillRect(sx,sy-4,26,1);c.fillStyle='#55522f';c.fillRect(sx,sy,26,1);
+    for(let i=0;i<9;i++){const w=Math.round(Math.sqrt(1-((i-4)/4.5)**2)*5);c.fillStyle='#7a764c';c.fillRect(sx+19+i,sy-4-w,1,w)}
+    c.fillStyle='#55522f';c.fillRect(sx+23,sy-9,1,9);
+    c.fillStyle='#e8e0cc';c.fillRect(sx+20,sy-5,5,2);c.fillStyle='#b8302a';c.fillRect(sx+2,sy-4,7,1);
+    c.fillStyle='#3a3424';c.fillRect(sx-1,sy-3,1,3);c.fillRect(sx+26,sy-3,1,3);
+    P(sx+8,sy-4,'tent');P(sx+23,sy-9,'tent');
+    c.fillStyle='#6e5238';c.fillRect(22,G+8,26,5);c.fillStyle='#8a6a48';c.fillRect(22,G+8,26,1);c.fillStyle='#c9a06a';c.fillRect(47,G+8,2,5);c.fillStyle='#8a6a48';c.fillRect(48,G+10,1,1);
+    P(28,G+8,'log');P(40,G+8,'log');
+    const fx=96,fy=G+16;c.fillStyle='#8f8a80';[[-6,0],[-4,2],[0,3],[4,2],[6,0],[-5,-2],[5,-2]].forEach(([dx,dy])=>c.fillRect(fx+dx,fy+dy,2,2));
+    c.fillStyle='#5a3d25';c.fillRect(fx-4,fy,9,1);c.fillRect(fx-2,fy-1,5,1);
+    anim.fire=[fx,fy];
+    tussock(8,G+14,9);lomandra(76,G+18,9);tussock(118,G+16,10);
+    [14,50,78,112,60].forEach((x,i)=>P(x,G+6+(i*5)%10,'ground'));
+  }
+  else{
+    for(let x=34,i=0;x<W;x+=24,i++){
+      const wall=['#7a4a3a','#8a5a44','#6e5a4c'][i%3];c.fillStyle=wall;c.fillRect(x,F-12,23,14);
+      c.fillStyle='#4a4f5a';for(let k=0;k<9;k++)c.fillRect(x+k+2,F-12-k,23-2*(k+2)+2,1);
+      c.fillStyle='#5c3a30';c.fillRect(x+17,F-21,3,6);c.fillStyle='#3a3f48';c.fillRect(x+16,F-22,5,1);
+      c.fillStyle='#2a2d36';c.fillRect(x+4,F-8,4,5);c.fillRect(x+14,F-8,4,5);windows.push([x+4,F-8],[x+14,F-8]);
+    }
+    for(let x=0;x<W;x+=4){const v=r();c.fillStyle=v<.33?'#8a7a66':v<.66?'#7d6e5b':'#95846e';c.fillRect(x,F,3,G-F+2);c.fillStyle='#6a5c4b';c.fillRect(x+3,F+2,1,G-F)}
+    c.fillStyle='#5e5142';c.fillRect(0,F+4,W,1);c.fillRect(0,G-6,W,1);
+    c.fillStyle='#4f8a3a';c.fillRect(0,G,W,H-G);
+    for(let i=0;i<260;i++){const x=Math.floor(r()*W),y=G+Math.floor(r()*(H-G));c.fillStyle=r()<.5?'#3e6e2e':'#6aa84a';c.fillRect(x,y,1,r()<.4?2:1)}
+    c.fillStyle='#3e6e2e';c.fillRect(0,G,W,1);
+    lomandra(12,G+3,8);tussock(36,G+2,9);grevillea(46,G+2,16,9);spinifex(78,G+3,18,8);tussock(92,G+1,8);banksia(121,G+3,14,10);
+    eucalypt(24,G,1);
+    const bx=60;c.fillStyle='#b9b4aa';c.fillRect(bx-2,G+6,5,12);c.fillRect(bx-5,G+17,11,3);c.fillRect(bx-9,G+3,19,3);c.fillStyle='#6fb6d8';c.fillRect(bx-7,G+3,15,1);c.fillStyle='#8f8a80';c.fillRect(bx-8,G+5,17,1);
+    P(bx-7,G+3,'bath');P(bx+7,G+3,'bath');
+    const hx=102,top=G-58;c.fillStyle='#9aa0a6';c.fillRect(hx,top,2,G-top+8);
+    line(c,76,top,126,top,'#9aa0a6',1);line(c,84,top+3,120,top+3,'#c7ccd1',1);line(c,90,top-2,114,top-2,'#c7ccd1',1);
+    const towel=(x,y,col,stripe,g)=>{c.fillStyle=col;c.fillRect(x,y,9,13);c.fillStyle=stripe;c.fillRect(x,y+11,9,1);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x+8,y,1,13);letter(x+3,y+4,g);c.fillStyle='#e8e8e8';c.fillRect(x+1,y-1,1,2);c.fillRect(x+7,y-1,1,2)};
+    towel(83,top+1,'#d94c4c','#f2d33a','A');towel(110,top+4,'#4c7fd9','#fff8e7','O');
+    c.fillStyle='#f2d33a';c.fillRect(97,top+4,2,5);c.fillRect(99,top+8,2,1);
+    [79,104,124].forEach(x=>P(x,top,'hoist'));
+    [46,72,84,120].forEach(x=>P(x,F,'fence'));
+    [36,74,88,112,20].forEach((x,i)=>P(x,G+8+(i*5)%9,'ground'));
+    tussock(8,G+14,9);spinifex(34,G+16,20,8);lomandra(74,G+17,9);tussock(97,G+15,10);spinifex(120,G+14,14,6);
+  }
+  const rs=rng(3);stars=[];for(let i=0;i<46;i++)stars.push([Math.floor(rs()*W),Math.floor(rs()*(HZ-14)),rs()*6.28]);
+  clouds=[[10,22,16],[70,40,22],[110,16,12]];
+}
+
+// ---------- sprite drawing ----------
+function drawBird(c,sp,x,y,flip,flap,blink,legs){
+  const S=SPR[sp.shape],p=sp.pal,ox=Math.round(x-6),oy=Math.round(y-S.foot-1);
+  const lift=[];
+  for(let r=0;r<S.length;r++){const row=S[r];for(let k=0;k<12;k++){let ch=row[k];if(ch==='.')continue;if(ch==='L'&&!legs)continue;
+    let col=p[ch]||p.B;if(blink&&(ch==='E'||ch==='P'))col=p.H;
+    if(flap&&ch==='W'){lift.push([k,r]);col=p.B}
+    c.fillStyle=col;c.fillRect(ox+(flip?11-k:k),oy+r,1,1)}}
+  c.fillStyle=p.W;lift.forEach(([k,r])=>c.fillRect(ox+(flip?11-k:k),oy+r-3,1,1));
+}
+function spriteCanvas(sp,scale,ghost){
+  const cc=document.createElement('canvas');cc.width=12;cc.height=11;const c=cc.getContext('2d');
+  if(ghost){const g={pal:{}};for(const k of 'HBWTKELCDP')g.pal[k]='#5e5648';drawBird(c,{shape:sp.shape,pal:g.pal},6,SPR[sp.shape].foot+1,false,false,true,true)}
+  else drawBird(c,sp,6,SPR[sp.shape].foot+1,false,false,false,true);
+  return cc;
+}
+
+// ---------- birds ----------
+let birds=[];const tags=new Map();
+function pickSpecies(h){
+  const dark=darkness(h),night=dark>.6,dawn=h>=5&&h<8;
+  const here=SP.filter(s=>s.sc[scene]&&!s.gen);let pool=here.filter(s=>night?(s.night||Math.random()<.12):(!s.night||Math.random()<.03));if(!pool.length)pool=here;
+  let tot=0;const ws=pool.map(s=>{let w=s.sc[scene]*(dawn&&s.dawn?s.dawn:1);tot+=w;return w});
+  let v=Math.random()*tot;for(let i=0;i<pool.length;i++){v-=ws[i];if(v<=0)return pool[i]}return pool[0];
+}
+function freePerch(sp){
+  const taken=new Set(birds.filter(b=>b.state!=='out').map(b=>b.perch));
+  let ok=perches.filter(p=>!taken.has(p)&&sp.spots.includes(p.spot));
+  if(!ok.length)ok=perches.filter(p=>!taken.has(p));
+  return ok.length?ok[Math.floor(Math.random()*ok.length)]:null;
+}
+function land(sp,isNew){
+  if(birds.some(b=>b.sp===sp&&b.state!=='out'))return;
+  const p=birds.length<7&&freePerch(sp);
+  if(p){const fromL=Math.random()<.5;birds.push({sp,perch:p,state:'in',x:fromL?-10:W+10,y:10+Math.random()*40,sx:0,sy:0,t:0,dur:2+Math.random(),face:!fromL,stay:25+Math.random()*45,bob:0,blinkT:2+Math.random()*3,blink:0,isNew});const b=birds[birds.length-1];b.sx=b.x;b.sy=b.y}
+}
+function record(sp,d,conf,real){
+  const k=dayKey(d);if(store.day!==k){store.day=k;store.counts={};store.log=[]}
+  const isNew=!store.seen[sp.id];if(isNew)store.seen[sp.id]=fmt(d)+' '+d.toLocaleDateString('en-AU');
+  store.counts[sp.id]=(store.counts[sp.id]||0)+1;store.last[sp.id]={t:fmt(d),c:conf,real};
+  if(real){store.log.unshift({t:fmt(d),n:sp.name,c:conf});store.log=store.log.slice(0,200)}
+  if(!sp.sc[scene])sp.sc[scene]=1;
+  save();return isNew;
+}
+function detect(){
+  const d=now(),sp=pickSpecies(hourF(d)),conf=Math.round(72+Math.random()*27);
+  const isNew=record(sp,d,conf,false);
+  $('ticker').innerHTML=(isNew?'<b>NEW BIRD! </b>':'<b>PRETEND: </b>')+esc(sp.name.toUpperCase())+'<br>'+fmt(d)+' &middot; <b>DEMO</b>, tap LISTEN for real birds';
+  chirp(sp);land(sp,isNew);
+}
+function update(dt){
+  for(const b of birds){
+    b.t+=dt;
+    if(b.state==='in'||b.state==='out'){
+      const p=Math.min(1,b.t/b.dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      b.x=lerp(b.sx,b.tx??b.perch.x,e);b.y=lerp(b.sy,b.ty??b.perch.y,e)-Math.sin(Math.PI*p)*10;
+      if(p>=1){if(b.state==='in'){b.state='perch';b.t=0;b.x=b.perch.x;b.y=b.perch.y;showTag(b)}else b.dead=true}
+    }else{
+      b.bob=(Math.sin(b.t*3.2)>.92)?-1:0;b.blinkT-=dt;if(b.blinkT<0){b.blink=.15;b.blinkT=2+Math.random()*4}b.blink=Math.max(0,b.blink-dt);
+      if(Math.random()<dt*.15)b.face=!b.face;
+      if(b.t>b.stay)leave(b);
+    }
+  }
+  birds=birds.filter(b=>{if(b.dead){const t=tags.get(b);if(t){t.remove();tags.delete(b)}}return!b.dead});
+}
+function leave(b){b.state='out';b.t=0;b.dur=1.8+Math.random();b.sx=b.x;b.sy=b.y;const toL=Math.random()<.5;b.tx=toL?-14:W+14;b.ty=-10+Math.random()*30;b.face=!toL}
+function showTag(b){const el=document.createElement('div');el.className='tag';el.textContent=(b.isNew?'NEW! ':'')+b.sp.name;document.body.appendChild(el);tags.set(b,el);setTimeout(()=>{el.remove();tags.delete(b)},4500)}
+
+// ---------- render ----------
+function flames(ts,fx,fy,a){const t=ts/90;for(let i=-3;i<=3;i++){const h=Math.max(1,Math.round(6-Math.abs(i)*1.4+2*Math.sin(t+i*1.7)));for(let j=0;j<h;j++){const q=j/h;ctx.fillStyle=q<.35?`rgba(255,90,40,${a})`:q<.7?`rgba(255,160,50,${a})`:`rgba(255,230,120,${a})`;ctx.fillRect(fx+i,fy-1-j,1,1)}}}
+function sceneAnim(ts,night,dark){
+  if(scene==='beach'&&anim.shore){
+    if(!night){const y=anim.shore,t=ts/700;ctx.fillStyle='rgba(255,255,255,.85)';for(let x=0;x<W;x++){const o=Math.round(1.5*Math.sin(t+x/9));ctx.fillRect(x,y+o,1,1)}
+      ctx.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<6;i++){const x=Math.floor((ts/40+i*23)%W),yy=anim.shore-4-(i*3)%12;ctx.fillRect(x,yy,2,1)}}
+    else if(anim.light&&dark>.3&&Math.sin(ts/500)>0){ctx.fillStyle='rgba(255,240,170,.95)';ctx.fillRect(anim.light[0]-1,anim.light[1]-1,3,2);ctx.fillStyle='rgba(255,240,170,.25)';ctx.fillRect(anim.light[0]-14,anim.light[1],12,1);ctx.fillRect(anim.light[0]+3,anim.light[1],12,1)}
+  }
+  if(anim.fire){const[fx,fy]=anim.fire;
+    if(!night)flames(ts,fx,fy,1);
+    else if(dark>0){const g=dark*(.22+.04*Math.sin(ts/120));for(let r=20;r>4;r-=4)disc(ctx,fx,fy-4,r,`rgba(255,140,50,${(g*.45).toFixed(3)})`);flames(ts,fx,fy,1)}}
+}
+let frame=0;
+function render(ts){
+  const d=now(),h=hourF(d),dark=darkness(h);
+  buildSky(false);
+  ctx.drawImage(sky,0,0);
+  if(dark<.9){ctx.globalAlpha=(1-dark)*.85;clouds.forEach(cl=>{cl[0]+=.012;if(cl[0]>W+20)cl[0]=-24;const [x,y,w]=cl;ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(x),y,w,3);ctx.fillRect(Math.round(x)+3,y-2,w-6,2);ctx.fillRect(Math.round(x)+5,y-3,Math.max(2,w-12),1);ctx.fillStyle='#dfe9f2';ctx.fillRect(Math.round(x)+1,y+3,w-2,1)});ctx.globalAlpha=1}
+  ctx.drawImage(fg,0,0);
+  sceneAnim(ts,false);
+  const flapOn=(frame>>3)&1;
+  for(const b of birds){const flying=b.state!=='perch';drawBird(ctx,b.sp,b.x,b.y+b.bob,b.face,flying&&flapOn,b.blink>0,!flying)}
+  if(dark>0){ctx.fillStyle=`rgba(10,14,48,${(dark*.52).toFixed(3)})`;ctx.fillRect(0,0,W,H);
+    stars.forEach(s=>{const a=dark*(.5+.5*Math.sin(ts/600+s[2]));if(a>.15){ctx.fillStyle=`rgba(255,250,220,${a.toFixed(2)})`;ctx.fillRect(s[0],s[1],1,1)}});
+    sceneAnim(ts,true,dark);
+    if(dark>.3){windows.forEach((w,i)=>{if((i*7+3)%5<3){ctx.fillStyle=`rgba(255,214,120,${Math.min(1,dark).toFixed(2)})`;ctx.fillRect(w[0],w[1],4,5)}})}
+  }
+  const sx=innerWidth/W,sy=innerHeight/H;
+  tags.forEach((el,b)=>{el.style.left=(b.x*sx)+'px';el.style.top=((b.y-SPR[b.sp.shape].foot-3)*sy)+'px'});
+}
+
+// ---------- demo chirps (off while listening) ----------
+let ac=null;
+function chirp(sp){
+  if(live||!ac)return;const i=SP.indexOf(sp);const owl=sp.night;const base=owl?260:700+(i*173%900);const n=owl?2:2+(i%3);
+  let t=ac.currentTime+.02;for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain();o.type=owl?'triangle':'square';const f=base*(1+((i+k)%3)*.18);o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*(owl?.9:1.25),t+.08);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(owl?.12:.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+(owl?.32:.09));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.35);t+=owl?.45:.12}
+}
+
+// ---------- LIVE: microphone + BirdNET ----------
+const SR=22050,CHUNK=512+128*511,HOP=Math.round(SR*1.5);
+const CAMP_LL={latitude:-34.26,longitude:150.52};
+let live=false,starting=false,worker=null,busy=false,ring=new Float32Array(CHUNK),wi=0,filled=0,sinceLast=0,resPos=0,stream=null,proc=null,thr=.5,level=0;
+try{const t=+localStorage.getItem(KEY+'-thr');if(t)thr=t}catch(e){}
+function bn(msg){return new Promise(res=>{const on=({data})=>{if(data.message===msg.message){worker.removeEventListener('message',on);res(data)}};worker.addEventListener('message',on);worker.postMessage(msg)})}
+function setProg(p,txt){$('prog').style.display=p==null?'none':'block';if(p!=null)$('prog').firstChild.style.width=p+'%';if(txt)$('ticker').textContent=txt}
+async function startLive(){
+  if(live){stopLive();return}
+  $('bLive').disabled=true;starting=true;
+  try{
+    // mic and audio first, inside the tap, so iPhone allows it
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+    const geo=new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res(p.coords),()=>res(null),{timeout:15000,maximumAge:600000})});
+    if(!worker){
+      worker=new Worker('birdnet2.js?lang=en');
+      worker.addEventListener('error',e=>{fail('BirdNET could not start: '+(e.message||'worker error'));worker=null});
+      await new Promise(res=>{const on=({data})=>{
+        if(data.progress)setProg(data.progress);
+        if(data.message==='load_model')setProg(data.progress||0,'Downloading BirdNET (first time only)...');
+        if(data.message==='warmup')setProg(70,'Warming up...');
+        if(data.message==='load_geomodel')setProg(90,'Loading the map of birds...');
+        if(data.message==='loaded'){worker.removeEventListener('message',on);res()}};worker.addEventListener('message',on)});
+      const c=await geo||CAMP_LL;
+      setProg(97,'Finding birds that live here...');
+      await bn({message:'area-scores',latitude:c.latitude,longitude:c.longitude});
+    }
+    setProg(null);
+    const src=ac.createMediaStreamSource(stream);
+    proc=ac.createScriptProcessor(4096,1,1);
+    const ratio=ac.sampleRate/SR;
+    proc.onaudioprocess=e=>{
+      const d=e.inputBuffer.getChannelData(0);let s=0;
+      for(;resPos<d.length;resPos+=ratio){const i=resPos|0,f=resPos-i,v=d[i]*(1-f)+(d[i+1]??d[i])*f;s+=v*v;
+        ring[wi]=v;wi=(wi+1)%CHUNK;if(filled<CHUNK)filled++;sinceLast++}
+      resPos-=d.length;level=Math.sqrt(s/Math.max(1,d.length/ratio));
+      if(filled>=CHUNK&&sinceLast>=HOP&&!busy){sinceLast=0;const a=new Float32Array(CHUNK);a.set(ring.subarray(wi));a.set(ring.subarray(0,wi),CHUNK-wi);analyse(a)}
+    };
+    src.connect(proc);proc.connect(ac.destination);
+    live=true;document.body.classList.add('live');birds=[];tags.forEach(el=>el.remove());tags.clear();
+    $('mode').textContent='LIVE';$('lst').textContent='LISTENING';$('bLive').textContent='STOP';$('bLive').classList.add('on');
+    $('ticker').innerHTML='<b>LISTENING </b>for real birds...<br>Keep still and quiet.';
+  }catch(e){fail(e&&e.name==='NotAllowedError'?'Microphone was blocked. Allow it in Settings, then try again.':'Could not start: '+(e.message||e))}
+  starting=false;$('bLive').disabled=false;
+}
+async function analyse(pcm){
+  busy=true;
+  try{
+    const r=await bn({message:'predict',pcmAudio:pcm});
+    const best=(r.prediction||[]).filter(p=>p.name).map(p=>({...p,score:p.confidence})).sort((a,b)=>b.score-a.score)[0];
+    if(best&&best.score>=thr){
+      const sp=findSp(best.name)||addExtra(best.name);
+      const d=now(),conf=Math.round(best.score*100),isNew=record(sp,d,conf,true);
+      $('ticker').innerHTML=(isNew?'<b>NEW BIRD! </b>':'<b>HEARD: </b>')+esc(sp.name.toUpperCase())+'<br>'+fmt(d)+' &middot; '+conf+'% sure';
+      land(sp,isNew);
+    }
+  }catch(e){}
+  busy=false;
+}
+function stopLive(){
+  live=false;document.body.classList.remove('live');
+  try{proc&&proc.disconnect();stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  proc=null;stream=null;filled=0;
+  $('mode').textContent='DEMO';$('lst').textContent='DEMO';$('bLive').textContent='LISTEN';$('bLive').classList.remove('on');
+  $('ticker').innerHTML='Stopped listening. Pretend birds for now.';schedule();
+}
+function fail(msg){starting=false;setProg(null);$('ticker').innerHTML='<b>OOPS </b>'+esc(msg);$('bLive').disabled=false}
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1400)}
+function openCard(sp){
+  const last=store.last[sp.id]||{},cnt=store.counts[sp.id]||0;
+  $('card').innerHTML=`<span class="x" data-close>X</span><h2>${esc(sp.name.toUpperCase())}</h2>`;
+  const big=spriteCanvas(sp);big.className='big';$('card').appendChild(big);
+  $('card').insertAdjacentHTML('beforeend',`<div class="stat"><span>Heard today</span><span>${cnt}</span></div><div class="stat"><span>Last heard</span><span>${last.t||'-'}</span></div><div class="stat"><span>How sure</span><span>${last.c?last.c+'%'+(last.real?' (BirdNET)':' (demo)'):'-'}</span></div><div class="stat"><span>First ever</span><span>${store.seen[sp.id]||'-'}</span></div><div class="stat"><span>Shift</span><span>${sp.night?'Night':'Day'}</span></div>${sp.ala&&scene==='camp'?`<div class="stat"><span>Records near camp (ALA)</span><span>${sp.ala}</span></div>`:''}${sp.gen?'<div class="stat"><span>Picture</span><span>colours made up</span></div>':''}<div class="stat"><span>Really spotted</span><span id="spotN">${store.spot[sp.id]||'-'}</span></div><div class="links"><button id="bSpot">WE SPOTTED ONE!</button><a href="https://xeno-canto.org/explore?query=${encodeURIComponent(sp.name)}" target="_blank" rel="noopener">HEAR ITS REAL CALL</a><a href="https://bie.ala.org.au/search?q=${encodeURIComponent(sp.name)}" target="_blank" rel="noopener">ATLAS OF LIVING AUSTRALIA</a></div>`);
+  $('bSpot').onclick=()=>{const d=now();store.spot[sp.id]=fmt(d)+' '+d.toLocaleDateString('en-AU');save();$('spotN').textContent=store.spot[sp.id];$('bSpot').classList.add('on');toast('LOGGED!')};
+  $('mCard').classList.add('show');
+}
+function openDex(){
+  const g=$('dexGrid');g.innerHTML='';let n=0;
+  const list=SP.filter(sp=>sp.sc[scene]);list.forEach(sp=>{const seen=!!store.seen[sp.id];if(seen)n++;const cell=document.createElement('div');cell.className='cell'+(seen?'':' no');cell.appendChild(spriteCanvas(sp,1,!seen));cell.insertAdjacentHTML('beforeend',seen?esc(sp.name)+(store.spot[sp.id]?' <span class="star">&#9733;</span>':''):'???');if(seen)cell.onclick=()=>{$('mDex').classList.remove('show');openCard(sp)};g.appendChild(cell)});
+  $('dexTitle').textContent=`BIRDEX ${SCENES[scene]} ${n}/${list.length}`;$('mDex').classList.add('show');
+}
+function openLog(){
+  const L=store.day===dayKey(now())?store.log:[];
+  $('log').innerHTML=L.length?L.map(e=>`<div class="stat"><span>${esc(e.n)}</span><span>${esc(e.t)} ${e.c}%</span></div>`).join(''):'<p>No real birds yet today. Tap LISTEN.</p>';
+  $('thr').value=Math.round(thr*100);$('thrN').textContent=Math.round(thr*100);$('mLog').classList.add('show');
+}
+$('thr').oninput=e=>{thr=e.target.value/100;$('thrN').textContent=e.target.value;try{localStorage.setItem(KEY+'-thr',thr)}catch(_){}};
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-close'))m.classList.remove('show')}));
+$('bDex').onclick=openDex;$('bHelp').onclick=()=>$('mHelp').classList.add('show');$('ticker').onclick=openLog;
+$('bLive').onclick=startLive;
+let lastWhistle=0;$('bWhistle').onclick=()=>{if(live){toast('LISTENING FOR REAL BIRDS');return}try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}const t=performance.now();if(t-lastWhistle<2500){toast('SHH... WAIT');return}lastWhistle=t;toast('PHWEEET!');setTimeout(detect,700)};
+$('clock').onclick=()=>{warp+=3*3600e3;buildSky(true);schedule();toast('+3 HOURS')};
+cv.addEventListener('pointerdown',e=>{
+  const x=e.clientX/innerWidth*W,y=e.clientY/innerHeight*H;
+  for(const b of birds){const S=SPR[b.sp.shape];if(x>b.x-8&&x<b.x+8&&y>b.y-S.foot-4&&y<b.y+3){openCard(b.sp);return}}
+});
+let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
+document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+
+// ---------- loop ----------
+let nextAt=0;
+function schedule(){const h=hourF(now()),dark=darkness(h);let a,b;if(dark>.6){a=16;b=32}else if(h>=5&&h<8){a=4;b=9}else{a=7;b=15}nextAt=performance.now()+(a+Math.random()*(b-a))*1000}
+let prev=performance.now();
+const eqs=[...document.querySelectorAll('.eq i')];
+function loop(ts){const dt=Math.min(.1,(ts-prev)/1000);prev=ts;frame++;
+  if(!live&&!starting&&ts>nextAt){detect();schedule()}
+  if(live&&frame%4===0)eqs.forEach((el,i)=>el.style.height=Math.max(2,Math.min(10,Math.round(level*60*(0.6+((frame/4+i)%3)*.3))))+'px');
+  update(dt);render(ts);
+  if(frame%30===0){const d=now();$('clock').innerHTML=fmt(d)+'<small>'+SCENES[scene]+'</small>'}
+  requestAnimationFrame(loop)}
+addEventListener('resize',layout);
+layout();nextAt=performance.now()+4000;
+$('clock').innerHTML=fmt(now())+'<small>'+SCENES[scene]+'</small>';
+function setScene(sc){if(sc===scene)return;scene=sc;try{localStorage.setItem(KEY+'-scene',sc)}catch(e){}birds=[];tags.forEach(el=>el.remove());tags.clear();layout();if(!live)$('ticker').innerHTML='<b>NOW SHOWING: </b>'+SCENES[sc];document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===sc));$('clock').innerHTML=fmt(now())+'<small>'+SCENES[sc]+'</small>'}
+document.querySelectorAll('#views button').forEach(b=>{b.classList.toggle('on',b.dataset.v===scene);b.onclick=()=>setScene(b.dataset.v)});
+// keep the model and page on the phone for no-signal use
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
