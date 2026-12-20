@@ -10,3 +10,19 @@ Open `index.html` over HTTPS, tap LISTEN, allow the microphone and location.
 - Browser version of BirdNET (birdnet2.js and the converted models): https://github.com/georg95/birdnet-web
 - TensorFlow.js 4.22.0 (Apache 2.0).
 - Camp species list: Atlas of Living Australia occurrence records.
+
+### Expanded recognition
+
+BirdNET+ V3.0 Global 10K FP16 BNL by the BirdNET team; audio inference runs locally using ONNX Runtime Web 1.30.0. Predictions are not confirmed sightings. The unchanged acoustic model bytes are split into static assets and rebuilt in the browser. Its [model licence](models/birdnet-v3/MODEL_LICENSE) and [acceptable-use policy](models/birdnet-v3/ACCEPTABLE_USE.md) accompany the weights. The earlier TensorFlow model is only used for the local geographic filter. ONNX Runtime Web is [MIT licensed](models/birdnet-v3/ORT-LICENSE.txt). The app is not an official BirdNET product.
+
+## Reference bird calls
+
+Tap **Play call** on a bird card; use headphones outdoors. Playback pauses bird matching so the microphone does not count the speaker.
+
+- Australian Magpie: [Magpiesong](https://commons.wikimedia.org/wiki/File:Magpiesong.ogg) by Meganesia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The bundled 12-second AAC mono excerpt with short fades is available under that same licence.
+- Laughing Kookaburra: [LaughingKookaburra](https://commons.wikimedia.org/wiki/File:LaughingKookaburra.ogg) by Kuco, released into the public domain. The bundled version is a 12-second AAC mono excerpt with short fades.
+- Other cards look up matching research-grade observations with playable CC0 or CC BY recordings via iNaturalist. The player shows the recording credit and source when available. Only the species name and fixed filters are sent to iNaturalist, not microphone audio or location.
+
+Run the regression checks with `node --test *.test.cjs`.
+
+To move your manually marked sightings into the family trip map, open **? → How it works → Export spotted birds**, save the file, and import it from the map’s **Birds** panel. The export contains only bird names and local dates, not GPS, audio or the detection log.
