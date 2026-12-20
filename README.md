@@ -26,3 +26,6 @@ Tap **Play call** on a bird card; use headphones outdoors. Playback pauses bird 
 Run the regression checks with `node --test *.test.cjs`.
 
 To move your manually marked sightings into the family trip map, open **? → How it works → Export spotted birds**, save the file, and import it from the map’s **Birds** panel. The export contains only bird names and local dates, not GPS, audio or the detection log.
+
+### v1.5.0
+Birdex keeps the scene collection and adds **All sightings** (one row per confirmed species) and **By place** (saved sighting dates and named stops). Mark a bird with **We spotted one!** and type an optional place. Old sightings without a location remain visible. Everything stays on this device; the trip export remains unchanged.
