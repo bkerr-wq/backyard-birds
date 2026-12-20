@@ -40,7 +40,7 @@ body.live .badge{background:#ff5a4a;color:#fff}
 .btn.on{background:var(--gold)}
 #bLive{background:#ff5a4a;color:#fff}#bLive.on{background:var(--gold);color:var(--ink)}
 .btn.small{flex:0 0 42px}
-.tag{position:fixed;transform:translate(-50%,-100%);font-size:7px;background:var(--ink);color:var(--paper);border:2px solid var(--paper);padding:4px 5px;white-space:nowrap;pointer-events:none;animation:pop .25s steps(3)}
+.tag{position:fixed;z-index:3;transform:translate(-50%,-100%);font-size:clamp(10px,2.8vw,13px);line-height:1.5;background:var(--ink);color:var(--paper);border:2px solid var(--paper);padding:4px 5px;white-space:nowrap;pointer-events:none;animation:pop .25s steps(3)}
 @keyframes pop{from{transform:translate(-50%,-60%) scale(.4)}to{transform:translate(-50%,-100%) scale(1)}}
 #toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);font-size:10px;background:var(--gold);color:var(--ink);padding:8px 10px;border:3px solid var(--ink);display:none;pointer-events:none;text-align:center;max-width:90vw}
 .modal{position:fixed;inset:0;background:rgba(15,15,30,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
@@ -48,6 +48,7 @@ body.live .badge{background:#ff5a4a;color:#fff}
 .panel{background:var(--paper);color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 rgba(0,0,0,.5);padding:16px;width:100%;max-width:380px;max-height:86vh;overflow:auto;font-size:9px;line-height:1.8}
 .panel h2{font-size:11px;margin:0 0 12px;font-weight:normal}
 .panel p{margin:0 0 10px}
+.panel .build-info{padding:7px 8px;background:#eee4ca;border-left:3px solid var(--ink);font-size:10px}
 .panel .x{float:right;cursor:pointer;font-size:10px}
 .big{display:block;margin:6px auto 12px;image-rendering:pixelated;width:144px;height:132px;background:#bfe3f2;border:3px solid var(--ink)}
 .stat{display:flex;justify-content:space-between;gap:8px;border-top:2px dashed #c9bfa5;padding:6px 0}
@@ -91,6 +92,8 @@ input[type=range]{width:100%}
 <div class="modal" id="mLog"><div class="panel"><span class="x" data-close>X</span><h2>HEARD TODAY</h2><div id="log"></div>
 <p style="margin-top:12px">Minimum BirdNET score: <span id="thrN">50</span>%</p><input type="range" id="thr" min="20" max="90" step="5" value="50"></div></div>
 <div class="modal" id="mHelp"><div class="panel"><span class="x" data-close>X</span><h2>HOW IT WORKS</h2>
+<!-- Bump this build label and summary whenever the app changes. -->
+<p class="build-info"><strong>v1.2.0</strong> · <time datetime="2026-12-20">20 Dec 2026</time><br>Clearer arrivals, labels and Birdex art.</p>
 <p>Tap LISTEN. The phone asks to use the microphone and your location. The microphone is required; location is optional.</p>
 <p>The first time, it downloads the BirdNET bird-sound model (about 45 MB) while you have signal. Before going offline, wait until it says LISTENING, then check it again in airplane mode.</p>
 <p>LIVE: every few seconds it listens to the last 3 seconds of sound. When BirdNET is sure enough, that bird lands with its real name, time and how sure it is. With permission, your phone location helps rank likely species and is saved to this device with each detection. It is not the bird’s position.</p>
@@ -106,80 +109,106 @@ input[type=range]{width:100%}
 'use strict';
 // ---------- sprites (12 wide, facing right) ----------
 const SPR={
+ art_miner:["............","....HHH.....","...HHEHK....","...HHCCHK...","..BBBBBD....","..BWWBBD....","TTBWWBD.....","TTBBBB......","..LB.L......","............","............"],
+ art_raven:["............",".....HHHH...","....HHHEHKK.","....HHHHKKK.","...BBBBBD...","..BBBWWBD...","TTBBBWWD....","TTTBBBB.....","TT..L.L.....","............","............"],
+ art_wattle:["............","......HH....",".....HHEKK..","....HCHHK...","...BDDD.....","..BWWBD.....","TTBWWBD.....","TTBBBB......","TT..L.L.....","............","............"],
+ art_dove:["............",".......HH...","......HHEK..",".....HCHH...","....BBBBD...","..BBWWWB....","TTBBWWBD....","TTTBBBB.....","....L.L.....","............","............"],
+ art_finch:["............","......HHH...",".....HHEKK..","....HHCHHK..","...BBBBD....","...BWWBD....","..TBWBD.....","..TBBB......","....L.L.....","............","............"],
+ art_wren:["............","..T...HH....","..T..HHEK...","...T.HHH....","...TBBB.....","....BWB.....","....BWD.....","....BBB.....","....L.L.....","............","............"],
+ art_wagtail:["............",".....HHH....","....HHEKK...","....HCCH....","...BBBBD....","..BWWWD.....","TTBWWD......","TTTBD.......","....L.L.....","............","............"],
+ art_rosella:["............","......HHH...",".....HHHEK..","....HHCHKK..","....BBBCD...","...BWWBD....","...BWWBD....","..TTBBD.....","..TT.LL.....","..T.........","............"],
+ art_cockatoo:["............","......CC....",".....C.HH...",".....HHHEK..","....HHHHKK..","....BBBDD...","...BWWBBD...","...BWWBD....","..TTBBD.....","..TT.LL.....","............"],
+ art_frogmouth:["............",".....HHHH...","....DHHHED..","....HHHKKKK.","...DBBBBBD..","..DBWWBBD...","..BBWWBBD...","..TBBBBB....","....LL......","............","............"],
+ art_gull:["............","........HH..",".......HHEKK","......HHHHK.",".....BBBBBD.","..BBWWWWBD..","TTBBWWWWD...","TTTBBBBD....",".....L.L....","............","............"],
+ art_plover:["............","......HH....",".....HHEK...",".....HCHH...","....BBCD....","...BWWBD....","..TBBBD.....",".....L.L....",".....L.L....","............","............"],
+ art_tern:["............","......CCHH..",".....CCHHEKK","......HHHHK.",".....BBBBD..","...BWWWBD...","TTTBBWWD....",".TT..L.L....","............","............","............"],
+ art_cormorant:["............",".......HHH..",".......HHEKK",".......HHH..","......HH....","......BB....",".....BBBD...","...BWWBBD...","TTBBBBD.....","....LL......","............"],
+ art_heron:["............",".......HH...","......HHEKKK","......HHH...",".....HH.....",".....BB.....","....BBBD....","..BWWBBD....","TTBBBD......","....L.L.....","....L.L....."],
+ art_lapwing:["............","......HH....",".....HCEKK..",".....HCHH...","....BBBCD...","..BBWWBD....","TTBWWBBD....","..BBBD......",".....L.L....",".....L.L....","............"],
+ art_honeyeater:["............","......HH....",".....HCEKK..","....HHHHK...","...BBBCD....","..TWWBD.....","..TWWD......","..TBBB......","....L.L.....","............","............"],
+ art_spinebill:["............",".....HHH....","....HCHEKK..","...HHHH...KK","..BBBBD.....","..BWWCD.....","TTWWBD......","TTBBB.......","....L.L.....","............","............"],
+ art_swallow:["............","......HHH...",".....HHEKK..","....HHCHH...","...BBBBD....","TTBWWBD.....",".TTWWD......",".T.BB.......","....LL......","............","............"],
+ art_fantail:["............","T.T.T.HH....","TTTTTHHEK...","TTTTTHHH....","TTTTTBBB....","TTTTWBBD....",".TTBWWD.....","...BBB......","....L.L.....","............","............"],
+ art_duck:["............","......HHH...",".....HHHEKKK",".....HHHHKK.",".....HHH....","....BBBBD...","..BBWBBBD...","TTBBWWBBD...",".BBBBBDD....","....LL......","............"],
+ art_king:["............","......HHH...",".....HHHEK..","....HHHHKK..","...BBBBBD...","...BWWBD....","..TBWWBD....","..TTBBD.....","..TT.LL.....","..T.........","............"],
+ art_owl:["............",".....HHH....","....HCHHH...","....CHEHH...","...HHHKKH...","...BBBBBD...","..BWWWBBD...","..TWWWBBD...","..TBBBBBD...","....LL......","............"],
+
+ magpie:["............",".......HHH..","......HHHEHK",".....CCCHHKK","....CCBBB...","...BWWBBBD..","TTTBBWBBBD..","TTTBBBBBD...","T...BBD.....",".....L.L....",".....L.L...."],
+ lorikeet:["............","......HHH...",".....HHHEHK.",".....HHHHKK.","....BCCHKK..","...BBCCDB...","..TBBWDBB...",".TTBWWBB....","TTTBBBB.....",".T...LL.....",".....LL....."],
  med:["............",".......HHH..","......HHEHK.","......HHHHKK","....BBBBB...","..BBWWWWBB..",".TBBWWWWBB..","TT.BBWWBBB..","T...BBBBB...",".....L.L....",".....L.L...."],
  crest:["......CC....",".....C.HHH..","......HHEHK.","......HHHHKK","....BBBBB...","..BBWWWWBB..",".TBBWWWWBB..","TT.BBWWBBB..","T...BBBBB...",".....L.L....",".....L.L...."],
  small:["............","............","......HHH...",".....HHEHK..","TT...HHHH...",".TT.BBBBB...","..TBBWWBB...","...BBWWBB...","....BBBB....",".....L.L....","............"],
- kook:["............","......HHHH..",".....HHHEHH.",".....HDHHKKK",".....HHHHKK.","...BBBBBB...","..BBWWWWB...",".TBBWWWWB...","TT.BBWWBB...","T...BBBB....",".....L.L...."],
+ kook:["............",".....HHHH...","....HHHEHH..","....HDDEEKKK","....HHHHHKKK","...CCHHHH...","..CCBWWWB...","TTTBBWBBBC..",".TTBBBBC....","....LL......","....LL......"],
  owl:["............","...HHHHHH...","..HHHHHHHH..","..HEEHHEEH..","..HEPHHPEH..","..HHHKKHHH..","..BBBBBBBB..","..BWBBBBWB..","..BWBTTBWB..","...BBBBBB...","....L..L...."],
- wader:["............","........HH..",".......HEHKK","......HHHH..","....BBBBB...","..TBWWWWB...","...BBWWBB...","....BBBB....",".....L.L....",".....L.L....",".....L.L...."],
- pelican:["............","......HHH...",".....HHEHKKK",".....HHHHKKK","......HH.KK.","..BBBBBBB...",".BBWWWWWBB..","TBBWWWWWBB..",".BBBBBBBB...","...L...L....","...L...L...."],
- lyre:["............","T.......HH..","TT.....HEHK.",".T....HHHH..",".TT..BBBBB..","..TTBBWWBB..","...TBWWWBB..","....BBBBB...",".....L.L....",".....L.L....",".....L.L...."],
- penguin:["............",".....HHH....","....HHEHK...","....HHHHKK..","....BTTB....","...BBTTTB...","...WBTTTB...","...WBTTTB...","....BTTB....","....LL.LL...","............"]
+ wader:["............","......HH....",".....HHEKKK.",".....HHH....","....BBCD....","..BWWWBD....","TTBWWBD.....","..BBBD......","....L.L.....","....L.L.....","............"],
+ pelican:["............","......HHH...",".....HHEKKKK",".....HHHKKKK",".....HHKKKK.","....BBBD....","..BBWWWWBD..","TTBBWBBBBD..",".TBBBBBD....","....LL......","............"],
+ lyre:["T..T........","TT.T........",".T.T...HH...",".TT...HHEK..","..TT..HHHK..","...TBBBBB...","..TTBWWBD...","..TTBBBBD...","....BBBD....",".....L.L....",".....L.L...."],
+ penguin:["............",".....HHH....","....HHEKK...","....HHHH....","...HBBBD....","...HWWBD....","..THWWDD....","..THWWBD....","...BWWBD....","...LLLL.....","............"]
 };
 for(const k in SPR){const s=SPR[k];let f=0;s.forEach((r,i)=>{if(r.includes('L'))f=i});SPR[k].foot=f;}
 
 const SP=[
- {id:'lori',name:'Rainbow Lorikeet',shape:'med',sc:{yard:12,bush:2},spots:['tree','hoist','log'],pal:{H:'#3550d8',B:'#2fa84f',W:'#1d7a3c',T:'#2fa84f',K:'#f0642a',E:'#111',L:'#888'}},
- {id:'miner',name:'Noisy Miner',shape:'med',sc:{yard:10},spots:['tree','fence','ground','hoist'],pal:{H:'#7d7d7d',B:'#bdbdb8',W:'#8f8f8a',T:'#8f8f8a',K:'#f2c12e',E:'#f2c12e',L:'#e0b030'}},
- {id:'myna',name:'Common Myna',shape:'med',sc:{yard:8},spots:['ground','fence','hoist'],pal:{H:'#1a1a1a',B:'#7a5a3a',W:'#5a4028',T:'#3a2a1a',K:'#f2c12e',E:'#f2c12e',L:'#f2c12e'}},
- {id:'magpie',name:'Australian Magpie',shape:'med',sc:{yard:9,beach:2,bush:3},dawn:2,spots:['ground','fence','hoist','sand','log','tent'],pal:{H:'#161616',B:'#161616',W:'#f2f2f2',T:'#161616',K:'#cfd3d6',E:'#b5392b',L:'#222'}},
- {id:'mlark',name:'Magpie-lark',shape:'med',sc:{yard:5},spots:['ground','fence','bath'],pal:{H:'#161616',B:'#f4f4f4',W:'#161616',T:'#161616',K:'#eee',E:'#f4f4f4',L:'#222'}},
- {id:'rwattle',name:'Red Wattlebird',shape:'med',sc:{yard:7,bush:3},spots:['tree'],pal:{H:'#6e4b3a',B:'#8f6c56',W:'#5b3e2f',T:'#5b3e2f',K:'#2a2a2a',E:'#c0392b',L:'#c48a6a'}},
- {id:'lwattle',name:'Little Wattlebird',shape:'med',sc:{yard:6,beach:2},spots:['tree','fence','dune'],pal:{H:'#5e5446',B:'#7d7262',W:'#4c4438',T:'#4c4438',K:'#2a2a2a',E:'#ddd',L:'#888'}},
- {id:'raven',name:'Little Raven',shape:'med',sc:{yard:5,beach:2,bush:2},spots:['hoist','fence','ground','sand','rock','tent'],pal:{H:'#1d1d2b',B:'#1d1d2b',W:'#2e2e48',T:'#1d1d2b',K:'#111',E:'#f5f5f5',L:'#111'}},
- {id:'dove',name:'Spotted Dove',shape:'med',sc:{yard:5},spots:['ground','fence','hoist'],pal:{H:'#a8968e',B:'#c6a99b',W:'#8d786c',T:'#6e5d55',K:'#3a3a3a',E:'#e07b39',L:'#c0505a'}},
- {id:'crestpig',name:'Crested Pigeon',shape:'crest',sc:{yard:4},spots:['ground','fence','hoist'],pal:{H:'#a9a4a0',B:'#b9aea6',W:'#8a8a7a',T:'#6e6a66',K:'#333',E:'#e0503a',L:'#c0505a',C:'#5a5652'}},
- {id:'fairy',name:'Superb Fairywren',shape:'small',sc:{yard:4,beach:3,bush:4},spots:['ground','fence','bath','dune','log'],pal:{H:'#2e7cf0',B:'#22263a',W:'#8a6a4a',T:'#1f3fa6',K:'#111',E:'#111',L:'#7a5a3a'}},
- {id:'silver',name:'Silvereye',shape:'small',sc:{yard:4,beach:2},spots:['tree','bath','dune'],pal:{H:'#a3b84e',B:'#cfc6b0',W:'#748f3c',T:'#748f3c',K:'#555',E:'#fff',L:'#777'}},
- {id:'willie',name:'Willie Wagtail',shape:'small',sc:{yard:4,bush:2},spots:['fence','ground','hoist','log','tent'],pal:{H:'#141414',B:'#f4f4f4',W:'#141414',T:'#141414',K:'#111',E:'#fff',L:'#222'}},
- {id:'rosella',name:'Eastern Rosella',shape:'med',sc:{yard:3,bush:2},spots:['tree','ground'],pal:{H:'#d82c2c',B:'#f1d33a',W:'#2a2a2a',T:'#2f7fd0',K:'#e6e6e6',E:'#111',L:'#888'}},
- {id:'galah',name:'Galah',shape:'crest',sc:{yard:3},spots:['ground','hoist','fence'],pal:{H:'#f3b9c9',B:'#e2607e',W:'#a3a8b0',T:'#a3a8b0',K:'#eee',E:'#111',L:'#999',C:'#f6d0dc'}},
- {id:'cocky',name:'Sulphur-crested Cockatoo',shape:'crest',sc:{yard:4,bush:3},spots:['tree','hoist'],pal:{H:'#fafafa',B:'#f2f2f2',W:'#e3e3e3',T:'#e3e3e3',K:'#333',E:'#111',L:'#555',C:'#ffd60a'}},
- {id:'kooka',name:'Laughing Kookaburra',shape:'kook',sc:{yard:1,bush:6},dawn:4,spots:['hoist','fence','tree','log','tent'],pal:{H:'#efe8d8',B:'#e8dfcb',W:'#6b4a2f',T:'#9a5f2b',K:'#2a2a2a',E:'#111',D:'#5a3d25',L:'#777'}},
- {id:'boobook',name:'Southern Boobook',shape:'owl',night:true,sc:{yard:5,bush:4,beach:1},spots:['tree','hoist','rock'],pal:{H:'#6b4a32',B:'#7a5a40',W:'#5a3d28',T:'#e8dccb',E:'#f2c12e',P:'#111',K:'#333',L:'#c9b28a'}},
- {id:'frog',name:'Tawny Frogmouth',shape:'owl',night:true,sc:{yard:3,bush:3},spots:['tree'],pal:{H:'#8c8780',B:'#9a948c',W:'#6f6a63',T:'#bdb6ab',E:'#f2a12e',P:'#111',K:'#4a4540',L:'#777'}},
- {id:'sgull',name:'Silver Gull',shape:'med',sc:{beach:12},spots:['sand','post','rock'],pal:{H:'#fafafa',B:'#fafafa',W:'#a9b3bc',T:'#222',K:'#d23a2a',E:'#f4f4f4',L:'#d23a2a'}},
- {id:'pgull',name:'Pacific Gull',shape:'med',sc:{beach:4},spots:['sand','rock','post'],pal:{H:'#fafafa',B:'#fafafa',W:'#1c1c1c',T:'#1c1c1c',K:'#f2c12e',E:'#f4f4f4',L:'#e8c070'}},
+ {id:'lori',name:'Rainbow Lorikeet',shape:'lorikeet',sc:{yard:12,bush:2},spots:['tree','hoist','log'],pal:{H:'#3550d8',B:'#2fa84f',W:'#1d7a3c',T:'#2fa84f',K:'#f0642a',E:'#111',L:'#888',C:'#ec5727',D:'#ffbf39'}},
+ {id:'miner',name:'Noisy Miner',shape:'art_miner',sc:{yard:10},spots:['tree','fence','ground','hoist'],pal:{H:'#7d7d7d',B:'#bdbdb8',W:'#8f8f8a',T:'#8f8f8a',K:'#f2c12e',E:'#f2c12e',L:'#e0b030'}},
+ {id:'myna',name:'Common Myna',shape:'art_miner',sc:{yard:8},spots:['ground','fence','hoist'],pal:{H:'#1a1a1a',B:'#7a5a3a',W:'#5a4028',T:'#3a2a1a',K:'#f2c12e',E:'#f2c12e',L:'#f2c12e'}},
+ {id:'magpie',name:'Australian Magpie',shape:'magpie',sc:{yard:9,beach:2,bush:3},dawn:2,spots:['ground','fence','hoist','sand','log','tent'],pal:{H:'#161616',B:'#161616',W:'#f2f2f2',T:'#161616',K:'#cfd3d6',E:'#b5392b',L:'#222',C:'#f2f2ed',D:'#64666b'}},
+ {id:'mlark',name:'Magpie-lark',shape:'art_miner',sc:{yard:5},spots:['ground','fence','bath'],pal:{H:'#161616',B:'#f4f4f4',W:'#161616',T:'#161616',K:'#eee',E:'#f4f4f4',L:'#222'}},
+ {id:'rwattle',name:'Red Wattlebird',shape:'art_wattle',sc:{yard:7,bush:3},spots:['tree'],pal:{H:'#6e4b3a',B:'#8f6c56',W:'#5b3e2f',T:'#5b3e2f',K:'#2a2a2a',E:'#c0392b',L:'#c48a6a'}},
+ {id:'lwattle',name:'Little Wattlebird',shape:'art_wattle',sc:{yard:6,beach:2},spots:['tree','fence','dune'],pal:{H:'#5e5446',B:'#7d7262',W:'#4c4438',T:'#4c4438',K:'#2a2a2a',E:'#ddd',L:'#888'}},
+ {id:'raven',name:'Little Raven',shape:'art_raven',sc:{yard:5,beach:2,bush:2},spots:['hoist','fence','ground','sand','rock','tent'],pal:{H:'#1d1d2b',B:'#1d1d2b',W:'#2e2e48',T:'#1d1d2b',K:'#111',E:'#f5f5f5',L:'#111'}},
+ {id:'dove',name:'Spotted Dove',shape:'art_dove',sc:{yard:5},spots:['ground','fence','hoist'],pal:{H:'#a8968e',B:'#c6a99b',W:'#8d786c',T:'#6e5d55',K:'#3a3a3a',E:'#e07b39',L:'#c0505a'}},
+ {id:'crestpig',name:'Crested Pigeon',shape:'art_dove',sc:{yard:4},spots:['ground','fence','hoist'],pal:{H:'#a9a4a0',B:'#b9aea6',W:'#8a8a7a',T:'#6e6a66',K:'#333',E:'#e0503a',L:'#c0505a',C:'#5a5652'}},
+ {id:'fairy',name:'Superb Fairywren',shape:'art_wren',sc:{yard:4,beach:3,bush:4},spots:['ground','fence','bath','dune','log'],pal:{H:'#2e7cf0',B:'#22263a',W:'#8a6a4a',T:'#1f3fa6',K:'#111',E:'#111',L:'#7a5a3a'}},
+ {id:'silver',name:'Silvereye',shape:'art_finch',sc:{yard:4,beach:2},spots:['tree','bath','dune'],pal:{H:'#a3b84e',B:'#cfc6b0',W:'#748f3c',T:'#748f3c',K:'#555',E:'#fff',L:'#777'}},
+ {id:'willie',name:'Willie Wagtail',shape:'art_wagtail',sc:{yard:4,bush:2},spots:['fence','ground','hoist','log','tent'],pal:{H:'#141414',B:'#f4f4f4',W:'#141414',T:'#141414',K:'#111',E:'#fff',L:'#222'}},
+ {id:'rosella',name:'Eastern Rosella',shape:'art_rosella',sc:{yard:3,bush:2},spots:['tree','ground'],pal:{H:'#d82c2c',B:'#f1d33a',W:'#2a2a2a',T:'#2f7fd0',K:'#e6e6e6',E:'#111',L:'#888'}},
+ {id:'galah',name:'Galah',shape:'art_cockatoo',sc:{yard:3},spots:['ground','hoist','fence'],pal:{H:'#f3b9c9',B:'#e2607e',W:'#a3a8b0',T:'#a3a8b0',K:'#eee',E:'#111',L:'#999',C:'#f6d0dc'}},
+ {id:'cocky',name:'Sulphur-crested Cockatoo',shape:'art_cockatoo',sc:{yard:4,bush:3},spots:['tree','hoist'],pal:{H:'#fafafa',B:'#f2f2f2',W:'#e3e3e3',T:'#e3e3e3',K:'#333',E:'#111',L:'#555',C:'#ffd60a'}},
+ {id:'kooka',name:'Laughing Kookaburra',shape:'kook',sc:{yard:1,bush:6},dawn:4,spots:['hoist','fence','tree','log','tent'],pal:{H:'#efe8d8',B:'#e8dfcb',W:'#6b4a2f',T:'#9a5f2b',K:'#2a2a2a',E:'#111',D:'#5a3d25',L:'#777',C:'#c9af91'}},
+ {id:'boobook',name:'Southern Boobook',shape:'art_owl',night:true,sc:{yard:5,bush:4,beach:1},spots:['tree','hoist','rock'],pal:{H:'#6b4a32',B:'#7a5a40',W:'#5a3d28',T:'#e8dccb',E:'#f2c12e',P:'#111',K:'#333',L:'#c9b28a'}},
+ {id:'frog',name:'Tawny Frogmouth',shape:'art_frogmouth',night:true,sc:{yard:3,bush:3},spots:['tree'],pal:{H:'#8c8780',B:'#9a948c',W:'#6f6a63',T:'#bdb6ab',E:'#f2a12e',P:'#111',K:'#4a4540',L:'#777'}},
+ {id:'sgull',name:'Silver Gull',shape:'art_gull',sc:{beach:12},spots:['sand','post','rock'],pal:{H:'#fafafa',B:'#fafafa',W:'#a9b3bc',T:'#222',K:'#d23a2a',E:'#f4f4f4',L:'#d23a2a'}},
+ {id:'pgull',name:'Pacific Gull',shape:'art_gull',sc:{beach:4},spots:['sand','rock','post'],pal:{H:'#fafafa',B:'#fafafa',W:'#1c1c1c',T:'#1c1c1c',K:'#f2c12e',E:'#f4f4f4',L:'#e8c070'}},
  {id:'pied',name:'Pied Oystercatcher',shape:'wader',sc:{beach:6},spots:['sand','rock'],pal:{H:'#151515',B:'#f4f4f4',W:'#151515',T:'#151515',K:'#e8462e',E:'#e8462e',L:'#e88a9a'}},
  {id:'sooty',name:'Sooty Oystercatcher',shape:'wader',sc:{beach:3},spots:['rock'],pal:{H:'#151515',B:'#151515',W:'#262626',T:'#151515',K:'#e8462e',E:'#e8462e',L:'#e88a9a'}},
- {id:'hooded',name:'Hooded Plover',shape:'small',sc:{beach:3},spots:['sand'],pal:{H:'#151515',B:'#f4f4f4',W:'#cbbba2',T:'#151515',K:'#e8462e',E:'#e8462e',L:'#e8a070'}},
- {id:'tern',name:'Crested Tern',shape:'crest',sc:{beach:6},spots:['post','sand','rock'],pal:{H:'#fafafa',B:'#fafafa',W:'#b8c0c8',T:'#b8c0c8',K:'#f2c12e',E:'#111',L:'#222',C:'#151515'}},
+ {id:'hooded',name:'Hooded Plover',shape:'art_plover',sc:{beach:3},spots:['sand'],pal:{H:'#151515',B:'#f4f4f4',W:'#cbbba2',T:'#151515',K:'#e8462e',E:'#e8462e',L:'#e8a070'}},
+ {id:'tern',name:'Crested Tern',shape:'art_tern',sc:{beach:6},spots:['post','sand','rock'],pal:{H:'#fafafa',B:'#fafafa',W:'#b8c0c8',T:'#b8c0c8',K:'#f2c12e',E:'#111',L:'#222',C:'#151515'}},
  {id:'pelican',name:'Australian Pelican',shape:'pelican',sc:{beach:4},spots:['post','rock','sand'],pal:{H:'#fafafa',B:'#fafafa',W:'#1c1c1c',T:'#1c1c1c',K:'#f2b6a0',E:'#f2c12e',L:'#9aa0a6'}},
- {id:'cormo',name:'Little Pied Cormorant',shape:'med',sc:{beach:5},spots:['post','rock'],pal:{H:'#151515',B:'#f4f4f4',W:'#151515',T:'#151515',K:'#e8d070',E:'#111',L:'#222'}},
- {id:'heron',name:'White-faced Heron',shape:'wader',sc:{beach:3},spots:['rock','sand'],pal:{H:'#f4f4f4',B:'#8a9aaa',W:'#6f7f8f',T:'#6f7f8f',K:'#222',E:'#f2c12e',L:'#d8c060'}},
- {id:'lapwing',name:'Masked Lapwing',shape:'wader',sc:{beach:3},spots:['sand','dune'],pal:{H:'#151515',B:'#f4f4f4',W:'#a89880',T:'#151515',K:'#f2d43a',E:'#f2d43a',L:'#c06060'}},
- {id:'nhh',name:'New Holland Honeyeater',shape:'small',sc:{beach:4,bush:2},spots:['dune','tree'],pal:{H:'#151515',B:'#f4f4f4',W:'#e8c22e',T:'#151515',K:'#111',E:'#fff',L:'#444'}},
+ {id:'cormo',name:'Little Pied Cormorant',shape:'art_cormorant',sc:{beach:5},spots:['post','rock'],pal:{H:'#151515',B:'#f4f4f4',W:'#151515',T:'#151515',K:'#e8d070',E:'#111',L:'#222'}},
+ {id:'heron',name:'White-faced Heron',shape:'art_heron',sc:{beach:3},spots:['rock','sand'],pal:{H:'#f4f4f4',B:'#8a9aaa',W:'#6f7f8f',T:'#6f7f8f',K:'#222',E:'#f2c12e',L:'#d8c060'}},
+ {id:'lapwing',name:'Masked Lapwing',shape:'art_lapwing',sc:{beach:3},spots:['sand','dune'],pal:{H:'#151515',B:'#f4f4f4',W:'#a89880',T:'#151515',K:'#f2d43a',E:'#f2d43a',L:'#c06060'}},
+ {id:'nhh',name:'New Holland Honeyeater',shape:'art_honeyeater',sc:{beach:4,bush:2},spots:['dune','tree'],pal:{H:'#151515',B:'#f4f4f4',W:'#e8c22e',T:'#151515',K:'#111',E:'#fff',L:'#444'}},
  {id:'penguin',name:'Little Penguin',shape:'penguin',night:true,sc:{beach:6},spots:['sand'],pal:{H:'#3a5a8a',B:'#3a5a8a',W:'#2a4a7a',T:'#f4f4f4',K:'#222',E:'#ddd',L:'#f0c0b0'}},
  {id:'lyre',name:'Superb Lyrebird',shape:'lyre',sc:{bush:5},dawn:2,spots:['ground','log'],pal:{H:'#5a4a3a',B:'#6e5a46',W:'#5a4632',T:'#8a6a4a',K:'#222',E:'#ddd',L:'#444'}},
- {id:'robin',name:'Eastern Yellow Robin',shape:'small',sc:{bush:6},spots:['tree','log','tent','ground'],pal:{H:'#8a8f96',B:'#f2d43a',W:'#6f747a',T:'#6f747a',K:'#222',E:'#111',L:'#444'}},
- {id:'shrike',name:'Grey Shrike-thrush',shape:'med',sc:{bush:5},dawn:2,spots:['tree','log','ground'],pal:{H:'#8a8a88',B:'#a8a49c',W:'#7a6a5a',T:'#7a7470',K:'#333',E:'#ddd',L:'#666'}},
- {id:'crimson',name:'Crimson Rosella',shape:'med',sc:{bush:7},spots:['tree','ground','log'],pal:{H:'#c8202a',B:'#c8202a',W:'#2a4ab0',T:'#3a5ad0',K:'#e6e6e6',E:'#111',L:'#888'}},
- {id:'whip',name:'Eastern Whipbird',shape:'crest',sc:{bush:4},spots:['ground','log'],pal:{H:'#161616',B:'#4a5a32',W:'#3a4a28',T:'#3a4a28',K:'#111',E:'#f4f4f4',L:'#555',C:'#161616'}},
- {id:'ytbc',name:'Yellow-tailed Black-Cockatoo',shape:'crest',sc:{bush:3},spots:['tree'],pal:{H:'#1a1a1a',B:'#1a1a1a',W:'#2a2a2a',T:'#f2d43a',K:'#ddd',E:'#111',L:'#444',C:'#1a1a1a'}},
- {id:'gang',name:'Gang-gang Cockatoo',shape:'crest',sc:{bush:2},spots:['tree'],pal:{H:'#d8302a',B:'#6a6e74',W:'#55595f',T:'#55595f',K:'#ddd',E:'#111',L:'#555',C:'#d8302a'}},
- {id:'king',name:'Australian King-Parrot',shape:'med',sc:{bush:4},spots:['tree','tent','log'],pal:{H:'#e0402a',B:'#e0402a',W:'#2f9a4a',T:'#1f6a8a',K:'#e6c0a0',E:'#111',L:'#888'}},
- {id:'fantail',name:'Grey Fantail',shape:'small',sc:{bush:5},spots:['tree','tent','log'],pal:{H:'#6a6e74',B:'#d8d0c0',W:'#55595f',T:'#55595f',K:'#222',E:'#fff',L:'#444'}},
- {id:'creeper',name:'White-throated Treecreeper',shape:'small',sc:{bush:3},spots:['tree','log'],pal:{H:'#6b5a48',B:'#e8dccb',W:'#5a4a38',T:'#5a4a38',K:'#222',E:'#111',L:'#444'}},
- {id:'powerful',name:'Powerful Owl',shape:'owl',night:true,sc:{bush:3},spots:['tree'],pal:{H:'#5a4632',B:'#e8dccb',W:'#4a3626',T:'#c8b496',E:'#f2c12e',P:'#111',K:'#555',L:'#c9b28a'}}
+ {id:'robin',name:'Eastern Yellow Robin',shape:'art_finch',sc:{bush:6},spots:['tree','log','tent','ground'],pal:{H:'#8a8f96',B:'#f2d43a',W:'#6f747a',T:'#6f747a',K:'#222',E:'#111',L:'#444'}},
+ {id:'shrike',name:'Grey Shrike-thrush',shape:'art_miner',sc:{bush:5},dawn:2,spots:['tree','log','ground'],pal:{H:'#8a8a88',B:'#a8a49c',W:'#7a6a5a',T:'#7a7470',K:'#333',E:'#ddd',L:'#666'}},
+ {id:'crimson',name:'Crimson Rosella',shape:'art_rosella',sc:{bush:7},spots:['tree','ground','log'],pal:{H:'#c8202a',B:'#c8202a',W:'#2a4ab0',T:'#3a5ad0',K:'#e6e6e6',E:'#111',L:'#888'}},
+ {id:'whip',name:'Eastern Whipbird',shape:'art_cockatoo',sc:{bush:4},spots:['ground','log'],pal:{H:'#161616',B:'#4a5a32',W:'#3a4a28',T:'#3a4a28',K:'#111',E:'#f4f4f4',L:'#555',C:'#161616'}},
+ {id:'ytbc',name:'Yellow-tailed Black-Cockatoo',shape:'art_cockatoo',sc:{bush:3},spots:['tree'],pal:{H:'#1a1a1a',B:'#1a1a1a',W:'#2a2a2a',T:'#f2d43a',K:'#ddd',E:'#111',L:'#444',C:'#1a1a1a'}},
+ {id:'gang',name:'Gang-gang Cockatoo',shape:'art_cockatoo',sc:{bush:2},spots:['tree'],pal:{H:'#d8302a',B:'#6a6e74',W:'#55595f',T:'#55595f',K:'#ddd',E:'#111',L:'#555',C:'#d8302a'}},
+ {id:'king',name:'Australian King-Parrot',shape:'art_king',sc:{bush:4},spots:['tree','tent','log'],pal:{H:'#e0402a',B:'#e0402a',W:'#2f9a4a',T:'#1f6a8a',K:'#e6c0a0',E:'#111',L:'#888'}},
+ {id:'fantail',name:'Grey Fantail',shape:'art_fantail',sc:{bush:5},spots:['tree','tent','log'],pal:{H:'#6a6e74',B:'#d8d0c0',W:'#55595f',T:'#55595f',K:'#222',E:'#fff',L:'#444'}},
+ {id:'creeper',name:'White-throated Treecreeper',shape:'art_honeyeater',sc:{bush:3},spots:['tree','log'],pal:{H:'#6b5a48',B:'#e8dccb',W:'#5a4a38',T:'#5a4a38',K:'#222',E:'#111',L:'#444'}},
+ {id:'powerful',name:'Powerful Owl',shape:'art_owl',night:true,sc:{bush:3},spots:['tree'],pal:{H:'#5a4632',B:'#e8dccb',W:'#4a3626',T:'#c8b496',E:'#f2c12e',P:'#111',K:'#555',L:'#c9b28a'}}
 ];
 // camp near Nattai NP and Thirlmere Lakes: Atlas of Living Australia records within 10 km, 2015 to 2026
 const CSP='tree log tent ground'.split(' ');
 SP.push(
- {id:'yfhe',name:'Yellow-faced Honeyeater',shape:'small',sc:{},spots:CSP,pal:{H:'#6e6a58',B:'#9a9478',W:'#6e6a50',T:'#6e6a50',K:'#222',E:'#f2d43a',L:'#555'}},
- {id:'spine',name:'Eastern Spinebill',shape:'small',sc:{},spots:CSP,pal:{H:'#161616',B:'#c8743a',W:'#5a5a5e',T:'#161616',K:'#222',E:'#c0392b',L:'#444'}},
- {id:'pard',name:'Spotted Pardalote',shape:'small',sc:{},spots:CSP,pal:{H:'#1a1a1a',B:'#f2c83a',W:'#2a2a2a',T:'#c0392b',K:'#222',E:'#fff',L:'#444'}},
- {id:'bell',name:'Bell Miner',shape:'small',sc:{},spots:CSP,pal:{H:'#7a8a3a',B:'#9aaa4a',W:'#6a7a30',T:'#6a7a30',K:'#f2a12e',E:'#c0392b',L:'#e08a2a'}},
- {id:'swallow',name:'Welcome Swallow',shape:'small',sc:{},spots:['tent','log','ground'],pal:{H:'#c8603a',B:'#e8dccb',W:'#1f2a4a',T:'#1f2a4a',K:'#111',E:'#111',L:'#333'}},
- {id:'yt',name:'Yellow-tufted Honeyeater',shape:'small',sc:{},spots:CSP,pal:{H:'#161616',B:'#e8c22e',W:'#6a7a30',T:'#6a7a30',K:'#111',E:'#f2d43a',L:'#444'}},
- {id:'thorn',name:'Brown Thornbill',shape:'small',sc:{},spots:CSP,pal:{H:'#8a6a48',B:'#c8b89a',W:'#6e5438',T:'#6e5438',K:'#333',E:'#c0392b',L:'#555'}},
- {id:'finch',name:'Red-browed Finch',shape:'small',sc:{},spots:['ground','log','tent'],pal:{H:'#8a8f96',B:'#7a8a3a',W:'#6a7a30',T:'#b8302a',K:'#d8302a',E:'#d8302a',L:'#c09080'}},
- {id:'curra',name:'Pied Currawong',shape:'med',sc:{},spots:CSP,pal:{H:'#141414',B:'#141414',W:'#f4f4f4',T:'#141414',K:'#222',E:'#f2d43a',L:'#222'}},
- {id:'araven',name:'Australian Raven',shape:'med',sc:{},spots:CSP,pal:{H:'#1a1a28',B:'#1a1a28',W:'#2a2a44',T:'#1a1a28',K:'#111',E:'#f5f5f5',L:'#111'}},
- {id:'butcher',name:'Grey Butcherbird',shape:'med',sc:{},spots:CSP,pal:{H:'#161616',B:'#f0f0f0',W:'#7a7e84',T:'#3a3a3a',K:'#9aa0a6',E:'#5a3a2a',L:'#444'}},
- {id:'bronze',name:'Common Bronzewing',shape:'med',sc:{},spots:['ground','log'],pal:{H:'#a8968e',B:'#c6a99b',W:'#b08a3a',T:'#6e5d55',K:'#333',E:'#222',L:'#c0505a'}},
- {id:'bower',name:'Satin Bowerbird',shape:'med',sc:{},spots:CSP,pal:{H:'#1a1e4a',B:'#1a1e4a',W:'#24285a',T:'#1a1e4a',K:'#e8e0a0',E:'#8a5ad8',L:'#c8b890'}},
- {id:'woodduck',name:'Australian Wood Duck',shape:'med',sc:{},spots:['ground'],pal:{H:'#6a4a32',B:'#a8a49c',W:'#7a7470',T:'#2a2a2a',K:'#333',E:'#111',L:'#333'}},
- {id:'owlet',name:'Australian Owlet-nightjar',shape:'owl',night:true,sc:{},spots:['tree','log'],pal:{H:'#6a6e74',B:'#8a8e94',W:'#55595f',T:'#c8c4bc',E:'#3a3a3a',P:'#111',K:'#333',L:'#c9b28a'}}
+ {id:'yfhe',name:'Yellow-faced Honeyeater',shape:'art_honeyeater',sc:{},spots:CSP,pal:{H:'#6e6a58',B:'#9a9478',W:'#6e6a50',T:'#6e6a50',K:'#222',E:'#f2d43a',L:'#555'}},
+ {id:'spine',name:'Eastern Spinebill',shape:'art_spinebill',sc:{},spots:CSP,pal:{H:'#161616',B:'#c8743a',W:'#5a5a5e',T:'#161616',K:'#222',E:'#c0392b',L:'#444'}},
+ {id:'pard',name:'Spotted Pardalote',shape:'art_finch',sc:{},spots:CSP,pal:{H:'#1a1a1a',B:'#f2c83a',W:'#2a2a2a',T:'#c0392b',K:'#222',E:'#fff',L:'#444'}},
+ {id:'bell',name:'Bell Miner',shape:'art_honeyeater',sc:{},spots:CSP,pal:{H:'#7a8a3a',B:'#9aaa4a',W:'#6a7a30',T:'#6a7a30',K:'#f2a12e',E:'#c0392b',L:'#e08a2a'}},
+ {id:'swallow',name:'Welcome Swallow',shape:'art_swallow',sc:{},spots:['tent','log','ground'],pal:{H:'#c8603a',B:'#e8dccb',W:'#1f2a4a',T:'#1f2a4a',K:'#111',E:'#111',L:'#333'}},
+ {id:'yt',name:'Yellow-tufted Honeyeater',shape:'art_honeyeater',sc:{},spots:CSP,pal:{H:'#161616',B:'#e8c22e',W:'#6a7a30',T:'#6a7a30',K:'#111',E:'#f2d43a',L:'#444'}},
+ {id:'thorn',name:'Brown Thornbill',shape:'art_finch',sc:{},spots:CSP,pal:{H:'#8a6a48',B:'#c8b89a',W:'#6e5438',T:'#6e5438',K:'#333',E:'#c0392b',L:'#555'}},
+ {id:'finch',name:'Red-browed Finch',shape:'art_finch',sc:{},spots:['ground','log','tent'],pal:{H:'#8a8f96',B:'#7a8a3a',W:'#6a7a30',T:'#b8302a',K:'#d8302a',E:'#d8302a',L:'#c09080'}},
+ {id:'curra',name:'Pied Currawong',shape:'art_miner',sc:{},spots:CSP,pal:{H:'#141414',B:'#141414',W:'#f4f4f4',T:'#141414',K:'#222',E:'#f2d43a',L:'#222'}},
+ {id:'araven',name:'Australian Raven',shape:'art_raven',sc:{},spots:CSP,pal:{H:'#1a1a28',B:'#1a1a28',W:'#2a2a44',T:'#1a1a28',K:'#111',E:'#f5f5f5',L:'#111'}},
+ {id:'butcher',name:'Grey Butcherbird',shape:'art_miner',sc:{},spots:CSP,pal:{H:'#161616',B:'#f0f0f0',W:'#7a7e84',T:'#3a3a3a',K:'#9aa0a6',E:'#5a3a2a',L:'#444'}},
+ {id:'bronze',name:'Common Bronzewing',shape:'art_dove',sc:{},spots:['ground','log'],pal:{H:'#a8968e',B:'#c6a99b',W:'#b08a3a',T:'#6e5d55',K:'#333',E:'#222',L:'#c0505a'}},
+ {id:'bower',name:'Satin Bowerbird',shape:'art_miner',sc:{},spots:CSP,pal:{H:'#1a1e4a',B:'#1a1e4a',W:'#24285a',T:'#1a1e4a',K:'#e8e0a0',E:'#8a5ad8',L:'#c8b890'}},
+ {id:'woodduck',name:'Australian Wood Duck',shape:'art_duck',sc:{},spots:['ground'],pal:{H:'#6a4a32',B:'#a8a49c',W:'#7a7470',T:'#2a2a2a',K:'#333',E:'#111',L:'#333'}},
+ {id:'owlet',name:'Australian Owlet-nightjar',shape:'art_owl',night:true,sc:{},spots:['tree','log'],pal:{H:'#6a6e74',B:'#8a8e94',W:'#55595f',T:'#c8c4bc',E:'#3a3a3a',P:'#111',K:'#333',L:'#c9b28a'}}
 );
 const ALA={yfhe:1017,cocky:815,spine:921,fairy:733,robin:781,creeper:792,magpie:615,pard:846,fantail:816,crimson:730,kooka:567,bell:438,woodduck:434,shrike:622,thorn:697,swallow:394,yt:377,mlark:368,miner:367,rosella:363,curra:360,lori:345,araven:342,bronze:329,finch:312,king:308,galah:301,butcher:297,whip:282,nhh:280,willie:271,gang:256,myna:253,lwattle:234,bower:219,rwattle:192,crestpig:171,ytbc:171,silver:162,lyre:154,frog:120,boobook:85,owlet:32,powerful:21};
 for(const id in ALA){const s=SP.find(x=>x.id===id);s.sc.camp=Math.max(1,Math.round(ALA[id]/60));s.ala=ALA[id]}
@@ -367,14 +396,26 @@ function buildFg(){
 }
 
 // ---------- sprite drawing ----------
-function drawBird(c,sp,x,y,flip,flap,blink,legs){
-  const S=SPR[sp.shape],p=sp.pal,ox=Math.round(x-6),oy=Math.round(y-S.foot-1);
+function drawBird(c,sp,x,y,flip,flap,blink,legs,size=1,outline=null){
+  const S=SPR[sp.shape],p=sp.pal,ox=Math.round(x-6*size),oy=Math.round(y-(S.foot+1)*size);
+  const block=(u,v,edge=0)=>{
+    const left=Math.round(u*size),top=Math.round(v*size);
+    c.fillRect(ox+left-edge,oy+top-edge,Math.round((u+1)*size)-left+2*edge,Math.round((v+1)*size)-top+2*edge);
+  };
+  if(outline){
+    c.fillStyle=outline;
+    for(let r=0;r<S.length;r++)for(let k=0;k<12;k++){
+      const ch=S[r][k];if(ch==='.'||(ch==='L'&&!legs))continue;
+      block(flip?11-k:k,r,1);
+      if(flap&&ch==='W')block(flip?11-k:k,r-3,1);
+    }
+  }
   const lift=[];
   for(let r=0;r<S.length;r++){const row=S[r];for(let k=0;k<12;k++){let ch=row[k];if(ch==='.')continue;if(ch==='L'&&!legs)continue;
-    let col=p[ch]||p.B;if(blink&&(ch==='E'||ch==='P'))col=p.H;
+    let col=p[ch]||(ch==='D'?'color-mix(in srgb, '+p.B+' 76%, #202036)':ch==='C'?p.H:p.B);if(blink&&(ch==='E'||ch==='P'))col=p.H;
     if(flap&&ch==='W'){lift.push([k,r]);col=p.B}
-    c.fillStyle=col;c.fillRect(ox+(flip?11-k:k),oy+r,1,1)}}
-  c.fillStyle=p.W;lift.forEach(([k,r])=>c.fillRect(ox+(flip?11-k:k),oy+r-3,1,1));
+    c.fillStyle=col;block(flip?11-k:k,r)}}
+  c.fillStyle=p.W;lift.forEach(([k,r])=>block(flip?11-k:k,r-3));
 }
 function spriteCanvas(sp,scale,ghost){
   const cc=document.createElement('canvas');cc.width=12;cc.height=11;const c=cc.getContext('2d');
@@ -400,7 +441,7 @@ function freePerch(sp){
 function land(sp,isNew){
   if(birds.some(b=>b.sp===sp&&b.state!=='out'))return;
   const p=birds.length<7&&freePerch(sp);
-  if(p){const fromL=Math.random()<.5;birds.push({sp,perch:p,state:'in',x:fromL?-10:W+10,y:10+Math.random()*40,sx:0,sy:0,t:0,dur:2+Math.random(),face:!fromL,stay:25+Math.random()*45,bob:0,blinkT:2+Math.random()*3,blink:0,isNew});const b=birds[birds.length-1];b.sx=b.x;b.sy=b.y}
+  if(p){const fromL=Math.random()<.5;birds.push({sp,perch:p,state:'in',x:fromL?-10:W+10,y:10+Math.random()*40,sx:0,sy:0,t:0,dur:3.1+Math.random()*.9,face:!fromL,stay:25+Math.random()*45,bob:0,blinkT:2+Math.random()*3,blink:0,isNew});const b=birds[birds.length-1];b.sx=b.x;b.sy=b.y}
 }
 function record(sp,d,conf,real,location){
   if(!real)return null;
@@ -429,7 +470,7 @@ function update(dt){
   birds=birds.filter(b=>{if(b.dead){const t=tags.get(b);if(t){t.remove();tags.delete(b)}}return!b.dead});
 }
 function leave(b){b.state='out';b.t=0;b.dur=1.8+Math.random();b.sx=b.x;b.sy=b.y;const toL=Math.random()<.5;b.tx=toL?-14:W+14;b.ty=-10+Math.random()*30;b.face=!toL}
-function showTag(b){const el=document.createElement('div');el.className='tag';el.textContent=(b.isNew?'NEW! ':'')+b.sp.name;document.body.appendChild(el);tags.set(b,el);setTimeout(()=>{el.remove();tags.delete(b)},4500)}
+function showTag(b){const el=document.createElement('div');el.className='tag';el.textContent=(b.isNew?'NEW! ':'')+b.sp.name;document.body.appendChild(el);tags.set(b,el);setTimeout(()=>{el.remove();tags.delete(b)},7200)}
 
 // ---------- render ----------
 function flames(ts,fx,fy,a){const t=ts/90;for(let i=-3;i<=3;i++){const h=Math.max(1,Math.round(6-Math.abs(i)*1.4+2*Math.sin(t+i*1.7)));for(let j=0;j<h;j++){const q=j/h;ctx.fillStyle=q<.35?`rgba(255,90,40,${a})`:q<.7?`rgba(255,160,50,${a})`:`rgba(255,230,120,${a})`;ctx.fillRect(fx+i,fy-1-j,1,1)}}}
@@ -451,15 +492,15 @@ function render(ts){
   if(dark<.9){ctx.globalAlpha=(1-dark)*.85;clouds.forEach(cl=>{cl[0]+=.012;if(cl[0]>W+20)cl[0]=-24;const [x,y,w]=cl;ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(x),y,w,3);ctx.fillRect(Math.round(x)+3,y-2,w-6,2);ctx.fillRect(Math.round(x)+5,y-3,Math.max(2,w-12),1);ctx.fillStyle='#dfe9f2';ctx.fillRect(Math.round(x)+1,y+3,w-2,1)});ctx.globalAlpha=1}
   ctx.drawImage(fg,0,0);
   sceneAnim(ts,false);
-  const flapOn=(frame>>3)&1;
-  for(const b of birds){const flying=b.state!=='perch';drawBird(ctx,b.sp,b.x,b.y+b.bob,b.face,flying&&flapOn,b.blink>0,!flying)}
+  const flapOn=Math.floor(ts/145)%2;
+  for(const b of birds){const flying=b.state!=='perch';drawBird(ctx,b.sp,b.x,b.y+b.bob,b.face,flying&&flapOn,b.blink>0,!flying,1.35,dark>.45?"#fff4c9":"#22213a")}
   if(dark>0){ctx.fillStyle=`rgba(10,14,48,${(dark*.52).toFixed(3)})`;ctx.fillRect(0,0,W,H);
     stars.forEach(s=>{const a=dark*(.5+.5*Math.sin(ts/600+s[2]));if(a>.15){ctx.fillStyle=`rgba(255,250,220,${a.toFixed(2)})`;ctx.fillRect(s[0],s[1],1,1)}});
     sceneAnim(ts,true,dark);
     if(dark>.3){windows.forEach((w,i)=>{if((i*7+3)%5<3){ctx.fillStyle=`rgba(255,214,120,${Math.min(1,dark).toFixed(2)})`;ctx.fillRect(w[0],w[1],4,5)}})}
   }
   const sx=innerWidth/W,sy=innerHeight/H;
-  tags.forEach((el,b)=>{el.style.left=(b.x*sx)+'px';el.style.top=((b.y-SPR[b.sp.shape].foot-3)*sy)+'px'});
+  tags.forEach((el,b)=>{const half=el.offsetWidth/2;el.style.left=Math.max(half+6,Math.min(innerWidth-half-6,b.x*sx))+'px';el.style.top=Math.max(el.offsetHeight+6,(b.y-(SPR[b.sp.shape].foot+1)*1.35-3)*sy)+'px'});
 }
 
 let ac=null;
@@ -584,7 +625,7 @@ $('bDex').onclick=openDex;$('bHelp').onclick=()=>$('mHelp').classList.add('show'
 $('bLive').onclick=startLive;
 cv.addEventListener('pointerdown',e=>{
   const x=e.clientX/innerWidth*W,y=e.clientY/innerHeight*H;
-  for(const b of birds){const S=SPR[b.sp.shape];if(x>b.x-8&&x<b.x+8&&y>b.y-S.foot-4&&y<b.y+3){openCard(b.sp);return}}
+  for(const b of birds){const S=SPR[b.sp.shape];if(x>b.x-11&&x<b.x+11&&y>b.y-(S.foot+1)*1.35-4&&y<b.y+4){openCard(b.sp);return}}
 });
 let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
 document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
