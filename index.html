@@ -54,7 +54,12 @@ body.live .badge{background:#ff5a4a;color:#fff}
 .stat{display:flex;justify-content:space-between;gap:8px;border-top:2px dashed #c9bfa5;padding:6px 0}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cell{border:3px solid var(--ink);background:#e9e0c8;text-align:center;padding:6px 2px;font-size:6px;line-height:1.5;cursor:pointer}
-.cell canvas{width:48px;height:44px;image-rendering:pixelated;display:block;margin:0 auto 4px}
+.cell img{width:48px;height:44px;image-rendering:pixelated;display:block;margin:0 auto 4px}
+#mDex .panel{display:flex;flex-direction:column;height:86vh;height:86dvh;overflow:hidden;padding:0}
+.dex-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;padding:8px 12px;border-bottom:2px solid var(--ink)}
+.dex-head h2{margin:0;min-width:0}
+.dex-head .x{float:none;min-width:44px;min-height:44px;font:inherit;background:#e9e0c8;color:var(--ink);border:2px solid var(--ink);flex-shrink:0}
+.panel-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}
 .cell.no{background:#cfc6ad;color:#7d745e}
 .cell .star{color:#b8302a}
 .links{display:flex;flex-direction:column;gap:8px;margin-top:12px}
@@ -88,12 +93,12 @@ input[type=range]{width:100%}
 <div id="toast"></div>
 
 <div class="modal" id="mCard"><div class="panel" id="card"></div></div>
-<div class="modal" id="mDex"><div class="panel"><span class="x" data-close>X</span><h2 id="dexTitle">BIRDEX</h2><div class="grid" id="dexGrid"></div></div></div>
+<div class="modal" id="mDex"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dexTitle"><header class="dex-head"><h2 id="dexTitle">BIRDEX</h2><button type="button" class="x" data-close>Close</button></header><div class="panel-scroll" id="dexScroll"><div class="grid" id="dexGrid"></div></div></div></div>
 <div class="modal" id="mLog"><div class="panel"><span class="x" data-close>X</span><h2>HEARD TODAY</h2><div id="log"></div>
 <p style="margin-top:12px">Minimum BirdNET score: <span id="thrN">50</span>%</p><input type="range" id="thr" min="20" max="90" step="5" value="50"></div></div>
 <div class="modal" id="mHelp"><div class="panel"><span class="x" data-close>X</span><h2>HOW IT WORKS</h2>
 <!-- Bump this build label and summary whenever the app changes. -->
-<p class="build-info"><strong>v1.2.0</strong> · <time datetime="2026-12-20">20 Dec 2026</time><br>Clearer arrivals, labels and Birdex art.</p>
+<p class="build-info"><strong>v1.2.1</strong> · <time datetime="2026-12-20">20 Dec 2026</time><br>Birdex stays responsive while listening; Close stays visible.</p>
 <p>Tap LISTEN. The phone asks to use the microphone and your location. The microphone is required; location is optional.</p>
 <p>The first time, it downloads the BirdNET bird-sound model (about 45 MB) while you have signal. Before going offline, wait until it says LISTENING, then check it again in airplane mode.</p>
 <p>LIVE: every few seconds it listens to the last 3 seconds of sound. When BirdNET is sure enough, that bird lands with its real name, time and how sure it is. With permission, your phone location helps rank likely species and is saved to this device with each detection. It is not the bird’s position.</p>
@@ -500,7 +505,12 @@ function render(ts){
     if(dark>.3){windows.forEach((w,i)=>{if((i*7+3)%5<3){ctx.fillStyle=`rgba(255,214,120,${Math.min(1,dark).toFixed(2)})`;ctx.fillRect(w[0],w[1],4,5)}})}
   }
   const sx=innerWidth/W,sy=innerHeight/H;
-  tags.forEach((el,b)=>{const half=el.offsetWidth/2;el.style.left=Math.max(half+6,Math.min(innerWidth-half-6,b.x*sx))+'px';el.style.top=Math.max(el.offsetHeight+6,(b.y-(SPR[b.sp.shape].foot+1)*1.35-3)*sy)+'px'});
+  // Read label metrics together before writing positions to avoid interleaved layouts.
+  const labels=Array.from(tags,([b,el])=>({b,el,half:el.offsetWidth/2,height:el.offsetHeight}));
+  for(const {b,el,half,height} of labels){
+    el.style.left=Math.max(half+6,Math.min(innerWidth-half-6,b.x*sx))+'px';
+    el.style.top=Math.max(height+6,(b.y-(SPR[b.sp.shape].foot+1)*1.35-3)*sy)+'px';
+  }
 }
 
 let ac=null;
@@ -609,10 +619,51 @@ function openCard(sp){
   $('bSpot').onclick=()=>{const d=now();store.spot[sp.id]=fmt(d)+' '+d.toLocaleDateString('en-AU');save();$('spotN').textContent=store.spot[sp.id];$('bSpot').classList.add('on');toast('LOGGED!')};
   $('mCard').classList.add('show');
 }
+// Small, cached thumbnails share one drawing surface instead of one canvas per card.
+const dexThumbs=new Map();
+let dexSurface=null,dexJob=0;
+function dexThumb(sp,seen){
+  const key=seen?sp.id:'ghost:'+sp.shape;
+  if(!dexThumbs.has(key)){
+    dexSurface ||= document.createElement('canvas');
+    dexSurface.width=12;dexSurface.height=11;
+    const c=dexSurface.getContext('2d'),shape=sp.shape;
+    const ghost=seen?sp:{shape,pal:{H:'#5e5648',B:'#5e5648',W:'#5e5648',T:'#5e5648',K:'#5e5648',E:'#5e5648',L:'#5e5648',C:'#5e5648',D:'#5e5648',P:'#5e5648'}};
+    drawBird(c,ghost,6,SPR[shape].foot+1,false,false,!seen,true);
+    // Keep memory bounded even after many newly detected species.
+    if(dexThumbs.size>=128)dexThumbs.delete(dexThumbs.keys().next().value);
+    dexThumbs.set(key,dexSurface.toDataURL());
+  }
+  return dexThumbs.get(key);
+}
+function closeModal(modal){
+  modal.classList.remove('show');
+  if(modal.id==='mDex'&&dexJob){cancelAnimationFrame(dexJob);dexJob=0}
+}
 function openDex(){
-  const g=$('dexGrid');g.innerHTML='';let n=0;
-  const list=SP.filter(sp=>sp.sc[scene]);list.forEach(sp=>{const seen=!!(store.seen[sp.id]||store.spot[sp.id]);if(seen)n++;const cell=document.createElement('div');cell.className='cell'+(seen?'':' no');cell.appendChild(spriteCanvas(sp,1,!seen));cell.insertAdjacentHTML('beforeend',seen?esc(sp.name)+(store.spot[sp.id]?' <span class="star">&#9733;</span>':''):'???');if(seen)cell.onclick=()=>{$('mDex').classList.remove('show');openCard(sp)};g.appendChild(cell)});
-  $('dexTitle').textContent=`BIRDEX ${SCENES[scene]} ${n}/${list.length}`;$('mDex').classList.add('show');
+  const modal=$('mDex'),g=$('dexGrid');
+  if(dexJob)cancelAnimationFrame(dexJob);
+  const list=SP.filter(sp=>sp.sc[scene]).map(sp=>({sp,seen:!!(store.seen[sp.id]||store.spot[sp.id]),spotted:!!store.spot[sp.id]}));
+  $('dexTitle').textContent=`BIRDEX ${SCENES[scene]} ${list.filter(x=>x.seen).length}/${list.length}`;
+  g.replaceChildren();modal.classList.add('show');$('dexScroll').scrollTop=0;
+  let i=0;
+  function batch(){
+    dexJob=0;
+    if(!modal.classList.contains('show'))return;
+    const f=document.createDocumentFragment();
+    for(let stop=Math.min(i+6,list.length);i<stop;i++){
+      const {sp,seen,spotted}=list[i],cell=document.createElement('div');
+      cell.className='cell'+(seen?'':' no');
+      const img=document.createElement('img');img.width=12;img.height=11;img.alt='';img.src=dexThumb(sp,seen);
+      cell.appendChild(img);
+      cell.insertAdjacentHTML('beforeend',seen?esc(sp.name)+(spotted?' <span class="star">&#9733;</span>':''):'???');
+      if(seen)cell.onclick=()=>{closeModal(modal);openCard(sp)};
+      f.appendChild(cell);
+    }
+    g.appendChild(f);
+    if(i<list.length)dexJob=requestAnimationFrame(batch);
+  }
+  dexJob=requestAnimationFrame(batch);
 }
 function openLog(){
   const L=store.log.filter(e=>e.ms!=null?dayKey(new Date(e.ms))===dayKey(now()):store.day===dayKey(now()));
@@ -620,7 +671,7 @@ function openLog(){
   $('thr').value=Math.round(thr*100);$('thrN').textContent=Math.round(thr*100);$('mLog').classList.add('show');
 }
 $('thr').oninput=e=>{thr=e.target.value/100;$('thrN').textContent=e.target.value;try{localStorage.setItem(KEY+'-thr',thr)}catch(_){}};
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-close'))m.classList.remove('show')}));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))closeModal(m)}));
 $('bDex').onclick=openDex;$('bHelp').onclick=()=>$('mHelp').classList.add('show');$('ticker').onclick=openLog;
 $('bLive').onclick=startLive;
 cv.addEventListener('pointerdown',e=>{
@@ -634,6 +685,7 @@ document.addEventListener('pointerdown',wake);document.addEventListener('visibil
 let prev=performance.now();
 const eqs=[...document.querySelectorAll('.eq i')];
 function loop(ts){const dt=Math.min(.1,(ts-prev)/1000);prev=ts;frame++;
+  if(document.querySelector('.modal.show')){requestAnimationFrame(loop);return}
   if(live&&frame%4===0)eqs.forEach((el,i)=>el.style.height=Math.max(2,Math.min(10,Math.round(level*60*(0.6+((frame/4+i)%3)*.3))))+'px');
   update(dt);render(ts);
   if(frame%30===0){const d=now();$('clock').innerHTML=fmt(d)+'<small>'+SCENES[scene]+'</small>'}
