@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),test=require('node:test');
+const page=fs.readFileSync('index.html','utf8');
+test('landing sprites are enlarged with a contrast edge without changing Birdex sprite sizes',()=>{
+ const pixels=[];const c={fillRect:(...rect)=>pixels.push(rect),set fillStyle(value){}};
+ const s=['....H.......','....H.......'];s.foot=1;
+ const context=vm.createContext({c,SPR:{tiny:s},sp:{shape:'tiny',pal:{H:'black',W:'black'}}});
+ vm.runInContext(page.slice(page.indexOf('function drawBird('),page.indexOf('function spriteCanvas(')),context);
+ vm.runInContext('drawBird(c,sp,20,20,false,false,false,true)',context);
+ assert.ok(pixels.every(r=>r[2]===1&&r[3]===1));const small=pixels.length;pixels.length=0;
+ vm.runInContext("drawBird(c,sp,20,20,false,false,false,true,1.35,'#fff8e7')",context);
+ assert.ok(pixels.length>small);assert.ok(pixels.some(r=>r[2]>1&&r[3]>1));
+});
+test('perched bird labels are readable and stay longer',()=>{
+ assert.ok(page.includes('},7200)'));assert.ok(page.includes('font-size:clamp(10px,2.8vw,13px)'));
+});
