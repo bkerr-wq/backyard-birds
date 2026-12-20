@@ -70,8 +70,8 @@ input[type=range]{width:100%}
   <div id="clock">--:--<small>BACKYARD</small></div>
   <div id="views"><button data-v="yard">YARD</button><button data-v="beach">BEACH</button><button data-v="bush">BUSH</button><button data-v="camp">CAMP</button></div>
   <div style="text-align:right">
-    <div class="listen"><span class="dot"></span><span id="lst">DEMO</span><span class="eq"><i></i><i></i><i></i><i></i></span></div>
-    <span class="badge" id="mode">DEMO</span>
+    <div class="listen"><span class="dot"></span><span id="lst">READY</span><span class="eq"><i></i><i></i><i></i><i></i></span></div>
+    <span class="badge" id="mode">READY</span>
   </div>
 </div>
 
@@ -80,7 +80,6 @@ input[type=range]{width:100%}
   <div class="btns">
     <button class="btn" id="bLive">LISTEN</button>
     <button class="btn" id="bDex">BIRDEX</button>
-    <button class="btn" id="bWhistle">WHISTLE</button>
     <button class="btn small" id="bHelp">?</button>
   </div>
 </div>
@@ -90,13 +89,12 @@ input[type=range]{width:100%}
 <div class="modal" id="mCard"><div class="panel" id="card"></div></div>
 <div class="modal" id="mDex"><div class="panel"><span class="x" data-close>X</span><h2 id="dexTitle">BIRDEX</h2><div class="grid" id="dexGrid"></div></div></div>
 <div class="modal" id="mLog"><div class="panel"><span class="x" data-close>X</span><h2>HEARD TODAY</h2><div id="log"></div>
-<p style="margin-top:12px">How sure before a bird lands: <span id="thrN">50</span>%</p><input type="range" id="thr" min="20" max="90" step="5" value="50"></div></div>
+<p style="margin-top:12px">Minimum BirdNET score: <span id="thrN">50</span>%</p><input type="range" id="thr" min="20" max="90" step="5" value="50"></div></div>
 <div class="modal" id="mHelp"><div class="panel"><span class="x" data-close>X</span><h2>HOW IT WORKS</h2>
-<p>Tap LISTEN. The phone asks to use the microphone and your location. Allow both.</p>
-<p>The first time, it downloads the BirdNET bird-sound model (about 45 MB) while you have signal. After that it should work without signal.</p>
-<p>LIVE: every few seconds it listens to the last 3 seconds of sound. When BirdNET is sure enough, that bird lands with its real name, time and how sure it is. Your location makes it only suggest birds found around here.</p>
+<p>Tap LISTEN. The phone asks to use the microphone and your location. The microphone is required; location is optional.</p>
+<p>The first time, it downloads the BirdNET bird-sound model (about 45 MB) while you have signal. Before going offline, wait until it says LISTENING, then check it again in airplane mode.</p>
+<p>LIVE: every few seconds it listens to the last 3 seconds of sound. When BirdNET is sure enough, that bird lands with its real name, time and how sure it is. With permission, your phone location helps rank likely species and is saved to this device with each detection. It is not the bird’s position.</p>
 <p>Tap the message box to see every bird heard today and change how sure it must be.</p>
-<p>Not listening? Birds land as pretend DEMO birds that suit the place and time. WHISTLE calls one in.</p>
 <p>On a bird's card: HEAR ITS REAL CALL, ATLAS OF LIVING AUSTRALIA, and WE SPOTTED ONE! for a real sighting (a red star in the Birdex).</p>
 <p>CAMP birds are all recorded within 10 km of Nattai and Thirlmere Lakes in the Atlas of Living Australia since 2015.</p>
 <p>Keep the phone still, screen on, mic facing the trees. Wind and talking make it harder.</p>
@@ -187,14 +185,25 @@ const ALA={yfhe:1017,cocky:815,spine:921,fairy:733,robin:781,creeper:792,magpie:
 for(const id in ALA){const s=SP.find(x=>x.id===id);s.sc.camp=Math.max(1,Math.round(ALA[id]/60));s.ala=ALA[id]}
 
 // ---------- state ----------
-const KEY='backyard-birds-v1';
+const KEY='backyard-birds-v2';
 let store={seen:{},day:'',counts:{},last:{},spot:{},extra:{},log:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.seen)store=Object.assign(store,s)}catch(e){}
+try{
+ const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+ const old=JSON.parse(localStorage.getItem('backyard-birds-v1')||'null');
+ if(saved&&saved.seen)Object.assign(store,saved);
+ else if(old){
+   store.spot=old.spot||{};store.extra=old.extra||{};store.day=old.day||'';
+   store.log=(old.log||[]).map(e=>({...e,location:null}));
+   for(const [id,last] of Object.entries(old.last||{}))if(last.real){
+     store.last[id]=last;store.seen[id]='Before this update';
+   }
+ }
+}catch(e){}
 for(const k of ['spot','extra'])if(!store[k])store[k]={};if(!store.log)store.log=[];
 const SCENES={yard:'BACKYARD',beach:'BEACH',bush:'BUSH',camp:'CAMP NATTAI'};let scene='camp';try{const sc=localStorage.getItem(KEY+'-scene');if(SCENES[sc])scene=sc}catch(e){}
 let anim={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
-let warp=0;const now=()=>new Date(Date.now()+warp);
+const now=()=>new Date();
 const hourF=d=>d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;
 const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const fmt=d=>{let h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+ap};
@@ -393,19 +402,16 @@ function land(sp,isNew){
   const p=birds.length<7&&freePerch(sp);
   if(p){const fromL=Math.random()<.5;birds.push({sp,perch:p,state:'in',x:fromL?-10:W+10,y:10+Math.random()*40,sx:0,sy:0,t:0,dur:2+Math.random(),face:!fromL,stay:25+Math.random()*45,bob:0,blinkT:2+Math.random()*3,blink:0,isNew});const b=birds[birds.length-1];b.sx=b.x;b.sy=b.y}
 }
-function record(sp,d,conf,real){
-  const k=dayKey(d);if(store.day!==k){store.day=k;store.counts={};store.log=[]}
+function record(sp,d,conf,real,location){
+  if(!real)return null;
+  const k=dayKey(d);
+  if(store.day!==k){store.day=k;store.counts={}}
+  if(store.last[sp.id]?.ms!=null&&+d-store.last[sp.id].ms<15000)return null;
   const isNew=!store.seen[sp.id];if(isNew)store.seen[sp.id]=fmt(d)+' '+d.toLocaleDateString('en-AU');
-  store.counts[sp.id]=(store.counts[sp.id]||0)+1;store.last[sp.id]={t:fmt(d),c:conf,real};
-  if(real){store.log.unshift({t:fmt(d),n:sp.name,c:conf});store.log=store.log.slice(0,200)}
+  store.counts[sp.id]=(store.counts[sp.id]||0)+1;store.last[sp.id]={t:fmt(d),ms:+d,c:conf,real:true};
+  store.log.unshift({t:fmt(d),ms:+d,n:sp.name,c:conf,location:location??null});store.log=store.log.slice(0,200);
   if(!sp.sc[scene])sp.sc[scene]=1;
   save();return isNew;
-}
-function detect(){
-  const d=now(),sp=pickSpecies(hourF(d)),conf=Math.round(72+Math.random()*27);
-  const isNew=record(sp,d,conf,false);
-  $('ticker').innerHTML=(isNew?'<b>NEW BIRD! </b>':'<b>PRETEND: </b>')+esc(sp.name.toUpperCase())+'<br>'+fmt(d)+' &middot; <b>DEMO</b>, tap LISTEN for real birds';
-  chirp(sp);land(sp,isNew);
 }
 function update(dt){
   for(const b of birds){
@@ -456,43 +462,57 @@ function render(ts){
   tags.forEach((el,b)=>{el.style.left=(b.x*sx)+'px';el.style.top=((b.y-SPR[b.sp.shape].foot-3)*sy)+'px'});
 }
 
-// ---------- demo chirps (off while listening) ----------
 let ac=null;
-function chirp(sp){
-  if(live||!ac)return;const i=SP.indexOf(sp);const owl=sp.night;const base=owl?260:700+(i*173%900);const n=owl?2:2+(i%3);
-  let t=ac.currentTime+.02;for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain();o.type=owl?'triangle':'square';const f=base*(1+((i+k)%3)*.18);o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*(owl?.9:1.25),t+.08);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(owl?.12:.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+(owl?.32:.09));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.35);t+=owl?.45:.12}
-}
 
 // ---------- LIVE: microphone + BirdNET ----------
 const SR=22050,CHUNK=512+128*511,HOP=Math.round(SR*1.5);
-const CAMP_LL={latitude:-34.26,longitude:150.52};
+let listeningLocation=null, source=null, run=0;
 let live=false,starting=false,worker=null,busy=false,ring=new Float32Array(CHUNK),wi=0,filled=0,sinceLast=0,resPos=0,stream=null,proc=null,thr=.5,level=0;
 try{const t=+localStorage.getItem(KEY+'-thr');if(t)thr=t}catch(e){}
-function bn(msg){return new Promise(res=>{const on=({data})=>{if(data.message===msg.message){worker.removeEventListener('message',on);res(data)}};worker.addEventListener('message',on);worker.postMessage(msg)})}
+function waitFor(w,expected,ms,request,onProgress){
+ return new Promise((resolve,reject)=>{
+   const clean=()=>{clearTimeout(timer);w.removeEventListener('message',on);w.removeEventListener('error',err)};
+   const err=()=>{clean();reject(new Error('BirdNET could not load. Try again with a connection.'))};
+   const on=({data})=>{if(data.message===expected){clean();resolve(data)}else onProgress?.(data)};
+   const timer=setTimeout(err,ms);
+   w.addEventListener('message',on);w.addEventListener('error',err);
+   if(request)try{w.postMessage(request)}catch(e){clean();reject(e)}
+ });
+}
+function bn(msg){return waitFor(worker,msg.message,12000,msg)}
 function setProg(p,txt){$('prog').style.display=p==null?'none':'block';if(p!=null)$('prog').firstChild.style.width=p+'%';if(txt)$('ticker').textContent=txt}
 async function startLive(){
   if(live){stopLive();return}
+  if(starting)return;
+  ++run;
   $('bLive').disabled=true;starting=true;
   try{
     // mic and audio first, inside the tap, so iPhone allows it
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Open the HTTPS page in Safari to use the microphone.');
+    if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+    const audioReady=ac.resume().then(()=>null,e=>e);
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
-    const geo=new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res(p.coords),()=>res(null),{timeout:15000,maximumAge:600000})});
+    const audioError=await audioReady;if(audioError)throw audioError;
+    const geo=new Promise(resolve=>{
+      const timer=setTimeout(()=>resolve(null),9000);
+      const end=c=>{clearTimeout(timer);resolve(c)};
+      if(!navigator.geolocation)return end(null);
+      navigator.geolocation.getCurrentPosition(({coords:c})=>end({latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy}),()=>end(null),{timeout:8000,maximumAge:0});
+    });
     if(!worker){
       worker=new Worker('birdnet2.js?lang=en');
-      worker.addEventListener('error',e=>{fail('BirdNET could not start: '+(e.message||'worker error'));worker=null});
-      await new Promise(res=>{const on=({data})=>{
+      await waitFor(worker,'loaded',90000,null,data=>{
         if(data.progress)setProg(data.progress);
         if(data.message==='load_model')setProg(data.progress||0,'Downloading BirdNET (first time only)...');
         if(data.message==='warmup')setProg(70,'Warming up...');
-        if(data.message==='load_geomodel')setProg(90,'Loading the map of birds...');
-        if(data.message==='loaded'){worker.removeEventListener('message',on);res()}};worker.addEventListener('message',on)});
-      const c=await geo||CAMP_LL;
-      setProg(97,'Finding birds that live here...');
-      await bn({message:'area-scores',latitude:c.latitude,longitude:c.longitude});
+        if(data.message==='load_geomodel')setProg(90,'Loading regional bird data...');
+      });
     }
+    listeningLocation=await geo;
+    setProg(97,'Finding likely birds...');
+    if(listeningLocation)await bn({message:'area-scores',latitude:listeningLocation.latitude,longitude:listeningLocation.longitude});
     setProg(null);
-    const src=ac.createMediaStreamSource(stream);
+    source=ac.createMediaStreamSource(stream);
     proc=ac.createScriptProcessor(4096,1,1);
     const ratio=ac.sampleRate/SR;
     proc.onaudioprocess=e=>{
@@ -502,35 +522,40 @@ async function startLive(){
       resPos-=d.length;level=Math.sqrt(s/Math.max(1,d.length/ratio));
       if(filled>=CHUNK&&sinceLast>=HOP&&!busy){sinceLast=0;const a=new Float32Array(CHUNK);a.set(ring.subarray(wi));a.set(ring.subarray(0,wi),CHUNK-wi);analyse(a)}
     };
-    src.connect(proc);proc.connect(ac.destination);
+    source.connect(proc);proc.connect(ac.destination);
     live=true;document.body.classList.add('live');birds=[];tags.forEach(el=>el.remove());tags.clear();
     $('mode').textContent='LIVE';$('lst').textContent='LISTENING';$('bLive').textContent='STOP';$('bLive').classList.add('on');
-    $('ticker').innerHTML='<b>LISTENING </b>for real birds...<br>Keep still and quiet.';
+    $('ticker').innerHTML='<b>LISTENING </b>for real birds...<br>Keep still and quiet. '+(listeningLocation?'Location saved with detections.':'No location fix.');
   }catch(e){fail(e&&e.name==='NotAllowedError'?'Microphone was blocked. Allow it in Settings, then try again.':'Could not start: '+(e.message||e))}
   starting=false;$('bLive').disabled=false;
 }
 async function analyse(pcm){
-  busy=true;
+  const thisRun=run;busy=true;
   try{
     const r=await bn({message:'predict',pcmAudio:pcm});
+    if(thisRun!==run||!live)return;
     const best=(r.prediction||[]).filter(p=>p.name).map(p=>({...p,score:p.confidence})).sort((a,b)=>b.score-a.score)[0];
     if(best&&best.score>=thr){
       const sp=findSp(best.name)||addExtra(best.name);
-      const d=now(),conf=Math.round(best.score*100),isNew=record(sp,d,conf,true);
-      $('ticker').innerHTML=(isNew?'<b>NEW BIRD! </b>':'<b>HEARD: </b>')+esc(sp.name.toUpperCase())+'<br>'+fmt(d)+' &middot; '+conf+'% sure';
+      const d=now(),conf=Math.round(best.score*100),isNew=record(sp,d,conf,true,listeningLocation);
+      if(isNew===null)return;
+      $('ticker').innerHTML=(isNew?'<b>NEW BIRD! </b>':'<b>HEARD: </b>')+esc(sp.name.toUpperCase())+'<br>'+fmt(d)+' &middot; '+conf+'% BirdNET score';
       land(sp,isNew);
     }
-  }catch(e){}
-  busy=false;
+  }catch(e){if(thisRun===run)fail(e.message)}
+  finally{if(thisRun===run)busy=false}
 }
-function stopLive(){
-  live=false;document.body.classList.remove('live');
-  try{proc&&proc.disconnect();stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
-  proc=null;stream=null;filled=0;
-  $('mode').textContent='DEMO';$('lst').textContent='DEMO';$('bLive').textContent='LISTEN';$('bLive').classList.remove('on');
-  $('ticker').innerHTML='Stopped listening. Pretend birds for now.';schedule();
+function releaseMic(){
+  ++run;live=false;starting=false;busy=false;document.body.classList.remove('live');
+  try{source?.disconnect()}catch(e){}
+  try{proc?.disconnect()}catch(e){}
+  stream?.getTracks().forEach(t=>t.stop());
+  worker?.terminate();worker=null;source=null;proc=null;stream=null;listeningLocation=null;
+  wi=filled=sinceLast=resPos=level=0;
+  $('mode').textContent='READY';$('lst').textContent='READY';$('bLive').textContent='LISTEN';$('bLive').classList.remove('on');
 }
-function fail(msg){starting=false;setProg(null);$('ticker').innerHTML='<b>OOPS </b>'+esc(msg);$('bLive').disabled=false}
+function stopLive(){releaseMic();$('ticker').textContent='Stopped. Tap LISTEN to hear real birds.'}
+function fail(msg){releaseMic();setProg(null);$('ticker').textContent=msg;$('bLive').disabled=false}
 
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
@@ -545,20 +570,18 @@ function openCard(sp){
 }
 function openDex(){
   const g=$('dexGrid');g.innerHTML='';let n=0;
-  const list=SP.filter(sp=>sp.sc[scene]);list.forEach(sp=>{const seen=!!store.seen[sp.id];if(seen)n++;const cell=document.createElement('div');cell.className='cell'+(seen?'':' no');cell.appendChild(spriteCanvas(sp,1,!seen));cell.insertAdjacentHTML('beforeend',seen?esc(sp.name)+(store.spot[sp.id]?' <span class="star">&#9733;</span>':''):'???');if(seen)cell.onclick=()=>{$('mDex').classList.remove('show');openCard(sp)};g.appendChild(cell)});
+  const list=SP.filter(sp=>sp.sc[scene]);list.forEach(sp=>{const seen=!!(store.seen[sp.id]||store.spot[sp.id]);if(seen)n++;const cell=document.createElement('div');cell.className='cell'+(seen?'':' no');cell.appendChild(spriteCanvas(sp,1,!seen));cell.insertAdjacentHTML('beforeend',seen?esc(sp.name)+(store.spot[sp.id]?' <span class="star">&#9733;</span>':''):'???');if(seen)cell.onclick=()=>{$('mDex').classList.remove('show');openCard(sp)};g.appendChild(cell)});
   $('dexTitle').textContent=`BIRDEX ${SCENES[scene]} ${n}/${list.length}`;$('mDex').classList.add('show');
 }
 function openLog(){
-  const L=store.day===dayKey(now())?store.log:[];
-  $('log').innerHTML=L.length?L.map(e=>`<div class="stat"><span>${esc(e.n)}</span><span>${esc(e.t)} ${e.c}%</span></div>`).join(''):'<p>No real birds yet today. Tap LISTEN.</p>';
+  const L=store.log.filter(e=>e.ms!=null?dayKey(new Date(e.ms))===dayKey(now()):store.day===dayKey(now()));
+  $('log').innerHTML=L.length?L.map(e=>`<div class="stat"><span>${esc(e.n)}</span><span>${esc(e.t)} ${Number(e.c)}%<br>${e.location?e.location.latitude.toFixed(4)+', '+e.location.longitude.toFixed(4)+' ±'+Math.round(e.location.accuracy)+'m':'No location'}</span></div>`).join(''):'<p>No real birds yet today. Tap LISTEN.</p>';
   $('thr').value=Math.round(thr*100);$('thrN').textContent=Math.round(thr*100);$('mLog').classList.add('show');
 }
 $('thr').oninput=e=>{thr=e.target.value/100;$('thrN').textContent=e.target.value;try{localStorage.setItem(KEY+'-thr',thr)}catch(_){}};
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-close'))m.classList.remove('show')}));
 $('bDex').onclick=openDex;$('bHelp').onclick=()=>$('mHelp').classList.add('show');$('ticker').onclick=openLog;
 $('bLive').onclick=startLive;
-let lastWhistle=0;$('bWhistle').onclick=()=>{if(live){toast('LISTENING FOR REAL BIRDS');return}try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}const t=performance.now();if(t-lastWhistle<2500){toast('SHH... WAIT');return}lastWhistle=t;toast('PHWEEET!');setTimeout(detect,700)};
-$('clock').onclick=()=>{warp+=3*3600e3;buildSky(true);schedule();toast('+3 HOURS')};
 cv.addEventListener('pointerdown',e=>{
   const x=e.clientX/innerWidth*W,y=e.clientY/innerHeight*H;
   for(const b of birds){const S=SPR[b.sp.shape];if(x>b.x-8&&x<b.x+8&&y>b.y-S.foot-4&&y<b.y+3){openCard(b.sp);return}}
@@ -567,18 +590,15 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 
 // ---------- loop ----------
-let nextAt=0;
-function schedule(){const h=hourF(now()),dark=darkness(h);let a,b;if(dark>.6){a=16;b=32}else if(h>=5&&h<8){a=4;b=9}else{a=7;b=15}nextAt=performance.now()+(a+Math.random()*(b-a))*1000}
 let prev=performance.now();
 const eqs=[...document.querySelectorAll('.eq i')];
 function loop(ts){const dt=Math.min(.1,(ts-prev)/1000);prev=ts;frame++;
-  if(!live&&!starting&&ts>nextAt){detect();schedule()}
   if(live&&frame%4===0)eqs.forEach((el,i)=>el.style.height=Math.max(2,Math.min(10,Math.round(level*60*(0.6+((frame/4+i)%3)*.3))))+'px');
   update(dt);render(ts);
   if(frame%30===0){const d=now();$('clock').innerHTML=fmt(d)+'<small>'+SCENES[scene]+'</small>'}
   requestAnimationFrame(loop)}
 addEventListener('resize',layout);
-layout();nextAt=performance.now()+4000;
+layout();
 $('clock').innerHTML=fmt(now())+'<small>'+SCENES[scene]+'</small>';
 function setScene(sc){if(sc===scene)return;scene=sc;try{localStorage.setItem(KEY+'-scene',sc)}catch(e){}birds=[];tags.forEach(el=>el.remove());tags.clear();layout();if(!live)$('ticker').innerHTML='<b>NOW SHOWING: </b>'+SCENES[sc];document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===sc));$('clock').innerHTML=fmt(now())+'<small>'+SCENES[sc]+'</small>'}
 document.querySelectorAll('#views button').forEach(b=>{b.classList.toggle('on',b.dataset.v===scene);b.onclick=()=>setScene(b.dataset.v)});
