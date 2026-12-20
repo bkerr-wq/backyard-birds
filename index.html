@@ -93,7 +93,7 @@ input[type=range]{width:100%}
 <p style="margin-top:12px">Minimum BirdNET score: <span id="thrN">50</span>%</p><input type="range" id="thr" min="20" max="90" step="5" value="50"></div></div>
 <div class="modal" id="mHelp"><div class="panel"><span class="x" data-close>X</span><h2>HOW IT WORKS</h2>
 <!-- Bump this build label and summary whenever the app changes. -->
-<p class="build-info"><strong>v1.2.0</strong> · <time datetime="2026-12-20">20 Dec 2026</time><br>Clearer bird arrivals and labels.</p>
+<p class="build-info"><strong>v1.2.0</strong> · <time datetime="2026-12-20">20 Dec 2026</time><br>Clearer arrivals, labels and bird sprites.</p>
 <p>Tap LISTEN. The phone asks to use the microphone and your location. The microphone is required; location is optional.</p>
 <p>The first time, it downloads the BirdNET bird-sound model (about 45 MB) while you have signal. Before going offline, wait until it says LISTENING, then check it again in airplane mode.</p>
 <p>LIVE: every few seconds it listens to the last 3 seconds of sound. When BirdNET is sure enough, that bird lands with its real name, time and how sure it is. With permission, your phone location helps rank likely species and is saved to this device with each detection. It is not the bird’s position.</p>
@@ -109,10 +109,12 @@ input[type=range]{width:100%}
 'use strict';
 // ---------- sprites (12 wide, facing right) ----------
 const SPR={
+ magpie:["............",".......HHH..","......HHHEHK",".....CCCHHKK","....CCBBB...","...BWWBBBD..","TTTBBWBBBD..","TTTBBBBBD...","T...BBD.....",".....L.L....",".....L.L...."],
+ lorikeet:["............","......HHH...",".....HHHEHK.",".....HHHHKK.","....BCCHKK..","...BBCCDB...","..TBBWDBB...",".TTBWWBB....","TTTBBBB.....",".T...LL.....",".....LL....."],
  med:["............",".......HHH..","......HHEHK.","......HHHHKK","....BBBBB...","..BBWWWWBB..",".TBBWWWWBB..","TT.BBWWBBB..","T...BBBBB...",".....L.L....",".....L.L...."],
  crest:["......CC....",".....C.HHH..","......HHEHK.","......HHHHKK","....BBBBB...","..BBWWWWBB..",".TBBWWWWBB..","TT.BBWWBBB..","T...BBBBB...",".....L.L....",".....L.L...."],
  small:["............","............","......HHH...",".....HHEHK..","TT...HHHH...",".TT.BBBBB...","..TBBWWBB...","...BBWWBB...","....BBBB....",".....L.L....","............"],
- kook:["............","......HHHH..",".....HHHEHH.",".....HDHHKKK",".....HHHHKK.","...BBBBBB...","..BBWWWWB...",".TBBWWWWB...","TT.BBWWBB...","T...BBBB....",".....L.L...."],
+ kook:["............",".....HHHH...","....HHHEHH..","....HDDEEKKK","....HHHHHKKK","...CCHHHH...","..CCBWWWB...","TTTBBWBBBC..",".TTBBBBC....","....LL......","....LL......"],
  owl:["............","...HHHHHH...","..HHHHHHHH..","..HEEHHEEH..","..HEPHHPEH..","..HHHKKHHH..","..BBBBBBBB..","..BWBBBBWB..","..BWBTTBWB..","...BBBBBB...","....L..L...."],
  wader:["............","........HH..",".......HEHKK","......HHHH..","....BBBBB...","..TBWWWWB...","...BBWWBB...","....BBBB....",".....L.L....",".....L.L....",".....L.L...."],
  pelican:["............","......HHH...",".....HHEHKKK",".....HHHHKKK","......HH.KK.","..BBBBBBB...",".BBWWWWWBB..","TBBWWWWWBB..",".BBBBBBBB...","...L...L....","...L...L...."],
@@ -122,10 +124,10 @@ const SPR={
 for(const k in SPR){const s=SPR[k];let f=0;s.forEach((r,i)=>{if(r.includes('L'))f=i});SPR[k].foot=f;}
 
 const SP=[
- {id:'lori',name:'Rainbow Lorikeet',shape:'med',sc:{yard:12,bush:2},spots:['tree','hoist','log'],pal:{H:'#3550d8',B:'#2fa84f',W:'#1d7a3c',T:'#2fa84f',K:'#f0642a',E:'#111',L:'#888'}},
+ {id:'lori',name:'Rainbow Lorikeet',shape:'lorikeet',sc:{yard:12,bush:2},spots:['tree','hoist','log'],pal:{H:'#3550d8',B:'#2fa84f',W:'#1d7a3c',T:'#2fa84f',K:'#f0642a',E:'#111',L:'#888',C:'#ec5727',D:'#ffbf39'}},
  {id:'miner',name:'Noisy Miner',shape:'med',sc:{yard:10},spots:['tree','fence','ground','hoist'],pal:{H:'#7d7d7d',B:'#bdbdb8',W:'#8f8f8a',T:'#8f8f8a',K:'#f2c12e',E:'#f2c12e',L:'#e0b030'}},
  {id:'myna',name:'Common Myna',shape:'med',sc:{yard:8},spots:['ground','fence','hoist'],pal:{H:'#1a1a1a',B:'#7a5a3a',W:'#5a4028',T:'#3a2a1a',K:'#f2c12e',E:'#f2c12e',L:'#f2c12e'}},
- {id:'magpie',name:'Australian Magpie',shape:'med',sc:{yard:9,beach:2,bush:3},dawn:2,spots:['ground','fence','hoist','sand','log','tent'],pal:{H:'#161616',B:'#161616',W:'#f2f2f2',T:'#161616',K:'#cfd3d6',E:'#b5392b',L:'#222'}},
+ {id:'magpie',name:'Australian Magpie',shape:'magpie',sc:{yard:9,beach:2,bush:3},dawn:2,spots:['ground','fence','hoist','sand','log','tent'],pal:{H:'#161616',B:'#161616',W:'#f2f2f2',T:'#161616',K:'#cfd3d6',E:'#b5392b',L:'#222',C:'#f2f2ed',D:'#64666b'}},
  {id:'mlark',name:'Magpie-lark',shape:'med',sc:{yard:5},spots:['ground','fence','bath'],pal:{H:'#161616',B:'#f4f4f4',W:'#161616',T:'#161616',K:'#eee',E:'#f4f4f4',L:'#222'}},
  {id:'rwattle',name:'Red Wattlebird',shape:'med',sc:{yard:7,bush:3},spots:['tree'],pal:{H:'#6e4b3a',B:'#8f6c56',W:'#5b3e2f',T:'#5b3e2f',K:'#2a2a2a',E:'#c0392b',L:'#c48a6a'}},
  {id:'lwattle',name:'Little Wattlebird',shape:'med',sc:{yard:6,beach:2},spots:['tree','fence','dune'],pal:{H:'#5e5446',B:'#7d7262',W:'#4c4438',T:'#4c4438',K:'#2a2a2a',E:'#ddd',L:'#888'}},
@@ -138,7 +140,7 @@ const SP=[
  {id:'rosella',name:'Eastern Rosella',shape:'med',sc:{yard:3,bush:2},spots:['tree','ground'],pal:{H:'#d82c2c',B:'#f1d33a',W:'#2a2a2a',T:'#2f7fd0',K:'#e6e6e6',E:'#111',L:'#888'}},
  {id:'galah',name:'Galah',shape:'crest',sc:{yard:3},spots:['ground','hoist','fence'],pal:{H:'#f3b9c9',B:'#e2607e',W:'#a3a8b0',T:'#a3a8b0',K:'#eee',E:'#111',L:'#999',C:'#f6d0dc'}},
  {id:'cocky',name:'Sulphur-crested Cockatoo',shape:'crest',sc:{yard:4,bush:3},spots:['tree','hoist'],pal:{H:'#fafafa',B:'#f2f2f2',W:'#e3e3e3',T:'#e3e3e3',K:'#333',E:'#111',L:'#555',C:'#ffd60a'}},
- {id:'kooka',name:'Laughing Kookaburra',shape:'kook',sc:{yard:1,bush:6},dawn:4,spots:['hoist','fence','tree','log','tent'],pal:{H:'#efe8d8',B:'#e8dfcb',W:'#6b4a2f',T:'#9a5f2b',K:'#2a2a2a',E:'#111',D:'#5a3d25',L:'#777'}},
+ {id:'kooka',name:'Laughing Kookaburra',shape:'kook',sc:{yard:1,bush:6},dawn:4,spots:['hoist','fence','tree','log','tent'],pal:{H:'#efe8d8',B:'#e8dfcb',W:'#6b4a2f',T:'#9a5f2b',K:'#2a2a2a',E:'#111',D:'#5a3d25',L:'#777',C:'#c9af91'}},
  {id:'boobook',name:'Southern Boobook',shape:'owl',night:true,sc:{yard:5,bush:4,beach:1},spots:['tree','hoist','rock'],pal:{H:'#6b4a32',B:'#7a5a40',W:'#5a3d28',T:'#e8dccb',E:'#f2c12e',P:'#111',K:'#333',L:'#c9b28a'}},
  {id:'frog',name:'Tawny Frogmouth',shape:'owl',night:true,sc:{yard:3,bush:3},spots:['tree'],pal:{H:'#8c8780',B:'#9a948c',W:'#6f6a63',T:'#bdb6ab',E:'#f2a12e',P:'#111',K:'#4a4540',L:'#777'}},
  {id:'sgull',name:'Silver Gull',shape:'med',sc:{beach:12},spots:['sand','post','rock'],pal:{H:'#fafafa',B:'#fafafa',W:'#a9b3bc',T:'#222',K:'#d23a2a',E:'#f4f4f4',L:'#d23a2a'}},

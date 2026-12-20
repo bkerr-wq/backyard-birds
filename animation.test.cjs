@@ -14,5 +14,16 @@ test('perched bird labels are readable and stay longer',()=>{
  assert.ok(page.includes('},7200)'));assert.ok(page.includes('font-size:clamp(10px,2.8vw,13px)'));
 });
 test('Help identifies the currently loaded build and what changed',()=>{
- assert.match(page,/id="mHelp"[\s\S]*?HOW IT WORKS<\/h2>[\s\S]*?<p class="build-info"><strong>v1\.2\.0<\/strong> · <time datetime="2026-12-20">20 Dec 2026<\/time><br>Clearer bird arrivals and labels\.<\/p>/);
+ assert.match(page,/id="mHelp"[\s\S]*?HOW IT WORKS<\/h2>[\s\S]*?<p class="build-info"><strong>v1\.2\.0<\/strong> · <time datetime="2026-12-20">20 Dec 2026<\/time><br>Clearer arrivals, labels and bird sprites\.<\/p>/);
+});
+test('three familiar birds have distinct, valid 12-pixel silhouettes',()=>{
+ const source=page.slice(page.indexOf('const SPR='),page.indexOf('const SP='));
+ const shapes=vm.runInNewContext(source+';SPR');
+ const pairs=[['magpie','magpie'],['lori','lorikeet'],['kooka','kook']];
+ for(const [id,key] of pairs){
+   assert.match(page,new RegExp("id:'"+id+"'[^\\n]+shape:'"+key+"'"));
+   assert.equal(shapes[key].length,11);
+   assert.ok(shapes[key].every(row=>row.length===12&&/^[.A-Z]+$/.test(row)));
+ }
+ assert.equal(new Set(pairs.map(([,k])=>shapes[k].map(row=>row.replace(/[A-Z]/g,'#')).join('/'))).size,3);
 });
