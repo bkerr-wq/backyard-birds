@@ -61,7 +61,7 @@ body.live .badge{background:#ff5a4a;color:#fff}
 .dex-head .x{float:none;min-width:44px;min-height:44px;font:inherit;background:#e9e0c8;color:var(--ink);border:2px solid var(--ink);flex-shrink:0}
 .panel-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}
 .dex-switch{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 4px}.dex-switch button{min-height:44px;flex:1;font:inherit;font-size:8px;color:inherit;background:#e9e0c8;border:2px solid var(--ink);padding:4px}.dex-switch button[aria-pressed=true]{background:var(--gold)}
-#dexTotal{padding:4px 12px;font-size:8px}#dexSightings h3{font-size:10px;margin:14px 0 6px}#dexSightings .stat{font-size:9px;line-height:1.6}#spotPlace{width:100%;min-height:44px;padding:6px;font:16px system-ui;user-select:auto;-webkit-user-select:auto}
+#dexNearby .stat{font-size:9px;line-height:1.65}#dexNearby p{font-size:9px;line-height:1.8}#dexNearby button,#log button{min-height:44px;font:inherit;cursor:pointer}#log button{text-align:left}#dexTotal{padding:4px 12px;font-size:8px}#dexSightings h3{font-size:10px;margin:14px 0 6px}#dexSightings .stat{font-size:9px;line-height:1.6}#spotPlace{width:100%;min-height:44px;padding:6px;font:16px system-ui;user-select:auto;-webkit-user-select:auto}
 .cell.no{background:#cfc6ad;color:#7d745e}
 .cell .star{color:#b8302a}
 .links{display:flex;flex-direction:column;gap:8px;margin-top:12px}
@@ -99,12 +99,13 @@ input[type=range]{width:100%}
 <div class="modal" id="mPlace"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="placeTitle"><button type="button" class="x" data-close>Close</button><h2 id="placeTitle">CURRENT PLACE</h2><p>Set the name for this stop. It labels new confirmed sightings until you change it. Leave blank to clear it.</p><form id="placeForm"><label for="placeInput">Place name</label><input type="text" id="placeInput" maxlength="64" placeholder="e.g. Bellingen"><div class="links"><button type="submit">Save place</button></div></form></div></div>
 
 <div class="modal" id="mCard"><div class="panel" id="card"></div></div>
-<div class="modal" id="mDex"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dexTitle"><header class="dex-head"><h2 id="dexTitle">BIRDEX</h2><button type="button" class="x" data-close>Close</button></header><div class="dex-switch" aria-label="Birdex view"><button type="button" data-dex="scene" aria-pressed="true">Scene</button><button type="button" data-dex="all" aria-pressed="false">All sightings</button><button type="button" data-dex="place" aria-pressed="false">By place</button></div><div id="dexTotal" aria-live="polite"></div><div class="panel-scroll" id="dexScroll"><div class="grid" id="dexGrid"></div><div id="dexSightings" hidden></div></div></div></div>
+<div class="modal" id="mDex"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dexTitle"><header class="dex-head"><h2 id="dexTitle">BIRDEX</h2><button type="button" class="x" data-close>Close</button></header><div class="dex-switch" aria-label="Birdex view"><button type="button" data-dex="nearby" aria-pressed="true">Nearby</button><button type="button" data-dex="scene" aria-pressed="false">Scene</button><button type="button" data-dex="all" aria-pressed="false">All sightings</button><button type="button" data-dex="place" aria-pressed="false">By place</button></div><div id="dexTotal" aria-live="polite"></div><div class="panel-scroll" id="dexScroll"><div class="grid" id="dexGrid"></div><div id="dexSightings" hidden></div><div id="dexNearby" hidden></div></div></div></div>
 <div class="modal" id="mLog"><div class="panel"><span class="x" data-close>X</span><h2>HEARD TODAY</h2><div id="log"></div>
 <p style="margin-top:12px">Minimum BirdNET score: <span id="thrN">50</span>%</p><input type="range" id="thr" min="20" max="90" step="5" value="50"></div></div>
 <div class="modal" id="mHelp"><div class="panel"><span class="x" data-close>X</span><h2>HOW IT WORKS</h2>
 <!-- Bump this build label and summary whenever the app changes. -->
-<p class="build-info"><strong>v1.5.0</strong> · <time datetime="2026-12-20">20 Dec 2026</time><br>Birdex now shows confirmed sightings across all stops. Add an optional place when you mark a bird.</p>
+<p class="build-info"><strong>v1.6.0 preview</strong> · <time datetime="2026-12-21">21 Dec 2026</time><br>Nearby shows Atlas records, not your sightings. Sightings still total across all stops.</p>
+<p><label><input id="includeChickens" type="checkbox"> Include chickens</label><br>Checks for a strong chicken match even if the area filter considers it unlikely. BirdNET calls it Red Junglefowl.</p>
 <p>Tap LISTEN. The phone asks to use the microphone and your location. The microphone is required; location is optional.</p>
 <p>The first time, it downloads the BirdNET bird-sound model (about 95 MB the first time; use Wi-Fi) while you have signal. Before going offline, wait until it says LISTENING, then check it again in airplane mode.</p>
 <p>LIVE: every few seconds it listens to the last 3 seconds of sound. When BirdNET is sure enough, that bird lands with its real name, time and how sure it is. With permission, your phone location helps rank likely species and is saved to this device with each detection. It is not the bird’s position.</p>
@@ -115,6 +116,7 @@ input[type=range]{width:100%}
 <div class="links"><button type="button" id="exportTrip">Export spotted birds</button></div><p id="tripExportStatus" role="status"></p><p style="font-size:7px">Bird ID: BirdNET+ V3.0, BirdNET-Team. Predictions can be wrong. <a href="models/birdnet-v3/MODEL_LICENSE">Model licence</a> · <a href="models/birdnet-v3/ACCEPTABLE_USE.md">Responsible use</a>.</p>
 </div></div>
 
+<script src="nearby.js?v=1.6.0"></script>
 <script>
 (()=>{
 'use strict';
@@ -559,7 +561,7 @@ async function startLive(){
       navigator.geolocation.getCurrentPosition(({coords:c})=>end({latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy}),()=>end(null),{timeout:8000,maximumAge:0});
     });
     if(!worker){
-      worker=new Worker('birdnet3.js',{type:'module'});
+      worker=new Worker('birdnet3-v16.js',{type:'module'});
       await waitFor(worker,'loaded',240000,null,data=>{
         if(data.progress)setProg(data.progress);
         if(data.message==='load_model')setProg(data.progress||0,'Downloading BirdNET (first time only)...');
@@ -593,7 +595,7 @@ async function startLive(){
 async function analyse(pcm){
   const thisRun=run,thisCall=callEpoch;busy=true;
   try{
-    const r=await bn({message:'predict',pcmAudio:pcm});
+    const r=await bn({message:'predict',pcmAudio:pcm,includeChickens:$('includeChickens').checked});
     if(thisRun!==run||!live||callPlaying||thisCall!==callEpoch)return;
     const best=(r.prediction||[]).filter(p=>p.name).map(p=>({...p,score:p.confidence})).sort((a,b)=>b.score-a.score)[0];
     if(best&&best.score>=thr){
@@ -770,7 +772,7 @@ function openCard(sp){
   const last=store.last[sp.id]||{},cnt=store.counts[sp.id]||0;
   $('card').innerHTML=`<span class="x" data-close>X</span><h2>${esc(sp.name.toUpperCase())}</h2>`;
   const big=spriteCanvas(sp);big.className='big';$('card').appendChild(big);
-  $('card').insertAdjacentHTML('beforeend',`<div class="stat"><span>Heard today</span><span>${cnt}</span></div><div class="stat"><span>Last heard</span><span>${last.t||'-'}</span></div><div class="stat"><span>How sure</span><span>${last.c?last.c+'%'+(last.real?' (BirdNET)':' (demo)'):'-'}</span></div><div class="stat"><span>First ever</span><span>${store.seen[sp.id]||'-'}</span></div><div class="stat"><span>Shift</span><span>${sp.night?'Night':'Day'}</span></div>${sp.gen?'<div class="stat"><span>Picture</span><span>colours made up</span></div>':''}<div class="stat"><span>Really spotted</span><span id="spotN">${esc(store.spot[sp.id]||'-')}</span></div><div class="links"><label for="spotPlace">Where did you see it? (optional)</label><input type="text" id="spotPlace" maxlength="64" placeholder="e.g. Bellingen" autocomplete="off"><button id="bSpot">WE SPOTTED ONE!</button><button type="button" id="bCall" disabled>Play call</button><audio id="callAudio" preload="none" hidden></audio><div class="call-note" id="callNote"></div><span id="callStatus" role="status"></span><a href="https://bie.ala.org.au/search?q=${encodeURIComponent(sp.name)}" target="_blank" rel="noopener">ATLAS OF LIVING AUSTRALIA</a></div>`);
+  $('card').insertAdjacentHTML('beforeend',`<div class="stat"><span>Heard today</span><span>${cnt}</span></div><div class="stat"><span>Last heard</span><span>${last.t||'-'}</span></div><div class="stat"><span>How sure</span><span>${last.c?last.c+'%'+(last.real?' (BirdNET)':' (demo)'):'-'}</span></div><div class="stat"><span>First ever</span><span>${store.seen[sp.id]||'-'}</span></div><div class="stat"><span>Shift</span><span>${sp.night?'Night':'Day'}</span></div>${sp.gen?'<div class="stat"><span>Picture</span><span>generic sprite</span></div>':''}<div class="stat"><span>Really spotted</span><span id="spotN">${esc(store.spot[sp.id]||'-')}</span></div><div class="links"><label for="spotPlace">Where did you see it? (optional)</label><input type="text" id="spotPlace" maxlength="64" placeholder="e.g. Bellingen" autocomplete="off"><button id="bSpot">WE SPOTTED ONE!</button><button type="button" id="bCall" disabled>Play call</button><audio id="callAudio" preload="none" hidden></audio><div class="call-note" id="callNote"></div><span id="callStatus" role="status"></span><a href="https://bie.ala.org.au/search?q=${encodeURIComponent(sp.name)}" target="_blank" rel="noopener">ATLAS OF LIVING AUSTRALIA</a></div>`);
   $('spotPlace').value=placeName(store.currentPlace);
   $('bSpot').onclick=()=>{const d=now();recordSighting(store,sp.id,$('spotPlace').value,dayKey(d));store.spot[sp.id]=fmt(d)+' '+d.toLocaleDateString('en-AU');save();$('spotN').textContent=store.spot[sp.id];$('bSpot').classList.add('on');toast('LOGGED!')};
   $('mCard').classList.add('show');makeCallPlayer(sp);
@@ -797,7 +799,57 @@ function closeModal(modal){
   if(modal.id==='mCard')disposeCall();
   if(modal.id==='mDex'&&dexJob){cancelAnimationFrame(dexJob);dexJob=0}
 }
-let dexMode='scene';
+let dexMode='nearby', nearBusy=false, nearLast=0, nearState='', nearRows=[];
+const nearOpt=KEY+'-nearby-v1', nearCache=nearOpt+'-cache';
+function localRead(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(_){return null}}
+function localWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(_){}}
+function renderNearby(){
+  const box=$('dexNearby'), on=localRead(nearOpt)===true;
+  box.replaceChildren();
+  const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;box.append(e);return e};
+  add('p',nearState||(on?'Looking up birds for this area…':'Choose to share an approximate area with the Atlas. Your precise GPS stays on this phone.'));
+  if(!on){
+    const b=add('button','Show birds near me');b.type='button';b.onclick=()=>{localWrite(nearOpt,true);refreshNearby(true)};return;
+  }
+  for(const row of nearRows){
+    const entry=add('div','');entry.className='stat';
+    const n=document.createElement('span'), sc=document.createElement('span');n.textContent=row.name;sc.textContent=row.scientific===row.name?'':row.scientific;entry.append(n,sc);
+  }
+  const refresh=add('button','Refresh nearby');refresh.type='button';refresh.disabled=nearBusy;refresh.onclick=()=>refreshNearby(true);
+  const off=add('button','Turn off nearby');off.type='button';off.onclick=()=>{localWrite(nearOpt,false);try{localStorage.removeItem(nearCache)}catch(_){}nearState='';nearRows=[];renderNearby()};
+}
+async function refreshNearby(force=false){
+  if(nearBusy||localRead(nearOpt)!==true||(!force&&Date.now()-nearLast<300000))return;
+  nearBusy=true;nearLast=Date.now();nearRows=[];nearState='Looking up birds for this area…';renderNearby();
+  const cache=localRead(nearCache);
+  let cell=null;
+  try{
+    if(!navigator.geolocation||!window.BirdsNearby)throw Error('Location unavailable');
+    const gps=await new Promise((yes,no)=>navigator.geolocation.getCurrentPosition(yes,no,{enableHighAccuracy:false,maximumAge:0,timeout:8000}));
+    cell=BirdsNearby.areaCell(gps.coords.latitude,gps.coords.longitude);
+    if(!cell||localRead(nearOpt)!==true)return;
+    if(!force&&cache?.key===cell.key&&Array.isArray(cache.rows)&&Date.now()-cache.time<21600000&&navigator.onLine!==false){
+      nearRows=cache.rows;nearState='Atlas records near this area · saved within the last six hours. Not sightings.';
+    }else{
+      const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),7000);
+      try{
+        const res=await fetch(BirdsNearby.atlasURL(cell),{credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});
+        if(!res.ok)throw Error('Atlas unavailable');
+        const rows=BirdsNearby.atlasRows(await res.json());
+        if(localRead(nearOpt)!==true)return;
+        nearRows=rows;nearState=rows.length?'Atlas records near this area · not sightings.':'No Atlas records returned. You can still browse Scene or Listen.';
+        if(rows.length)localWrite(nearCache,{key:cell.key,time:Date.now(),rows});
+      }finally{clearTimeout(timer)}
+    }
+  }catch(_){
+    if(localRead(nearOpt)!==true)return;
+    if(cache?.key&&(!cell||cache.key===cell.key)&&Array.isArray(cache.rows)){
+      nearRows=cache.rows;nearState='Saved Atlas list from your last lookup. Current area not verified.';
+    }else{nearState='Nearby is unavailable. Check location or connection, or browse Scene.';}
+  }finally{nearBusy=false;if(localRead(nearOpt)===true)renderNearby()}
+}
+if(localRead(nearOpt)===true)refreshNearby();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshNearby()});
 document.querySelectorAll('[data-dex]').forEach(btn=>btn.onclick=()=>{dexMode=btn.dataset.dex;openDex()});
 function renderSightings(rows,byPlace){
   const target=$('dexSightings'), names=new Map(SP.map(sp=>[sp.id,sp.name]));
@@ -835,8 +887,10 @@ function openDex(){
   const sightings=sightingEntries(store), total=new Set(sightings.map(x=>x.id)).size;
   $('dexTotal').textContent=total+' species spotted across all stops';
   document.querySelectorAll('[data-dex]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.dex===dexMode)));
-  $('dexSightings').hidden=dexMode==='scene';
+  $('dexSightings').hidden=dexMode==='scene'||dexMode==='nearby';
+  $('dexNearby').hidden=dexMode!=='nearby';
   g.style.display=dexMode==='scene'?'':'none';
+  if(dexMode==='nearby'){$('dexTitle').textContent='NEARBY BIRDS';renderNearby();refreshNearby();return}
   if(dexMode!=='scene'){$('dexTitle').textContent=dexMode==='all'?'ALL SIGHTINGS':'BY PLACE';renderSightings(sightings,dexMode==='place');return}
   let i=0;
   function batch(){
@@ -860,12 +914,19 @@ function openDex(){
 function openLog(){
   const L=store.log.filter(e=>e.ms!=null?dayKey(new Date(e.ms))===dayKey(now()):store.day===dayKey(now()));
   $('log').innerHTML=L.length?L.map(e=>`<div class="stat"><span>${esc(e.n)}</span><span>${esc(e.t)} ${Number(e.c)}%<br>${e.location?e.location.latitude.toFixed(4)+', '+e.location.longitude.toFixed(4)+' ±'+Math.round(e.location.accuracy)+'m':'No location'}</span></div>`).join(''):'<p>No real birds yet today. Tap LISTEN.</p>';
+  for(const [i,row] of Array.from($('log').querySelectorAll('.stat')).entries()){
+    const sp=findSp(L[i].n);if(!sp)continue;
+    const b=document.createElement('button');b.type='button';b.textContent=sp.name;
+    b.onclick=()=>{closeModal($('mLog'));openCard(sp)};row.firstElementChild.replaceWith(b);
+  }
   $('thr').value=Math.round(thr*100);$('thrN').textContent=Math.round(thr*100);$('mLog').classList.add('show');
 }
 $('thr').oninput=e=>{thr=e.target.value/100;$('thrN').textContent=e.target.value;try{localStorage.setItem(KEY+'-thr',thr)}catch(_){}};
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))closeModal(m)}));
 $('bDex').onclick=openDex;$('bHelp').onclick=()=>$('mHelp').classList.add('show');$('ticker').onclick=openLog;
 $('bLive').onclick=startLive;
+$('includeChickens').checked=localRead(KEY+'-chickens')===true;
+$('includeChickens').onchange=e=>localWrite(KEY+'-chickens',e.target.checked);
 cv.addEventListener('pointerdown',e=>{
   const x=e.clientX/innerWidth*W,y=e.clientY/innerHeight*H;
   for(const b of birds){const S=SPR[b.sp.shape];if(x>b.x-11&&x<b.x+11&&y>b.y-(S.foot+1)*1.35-4&&y<b.y+4){openCard(b.sp);return}}
