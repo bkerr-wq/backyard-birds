@@ -63,6 +63,7 @@ body.live .badge{background:#ff5a4a;color:#fff}
 .dex-switch{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 4px}.dex-switch button{min-height:44px;flex:1;font:inherit;font-size:8px;color:inherit;background:#e9e0c8;border:2px solid var(--ink);padding:4px}.dex-switch button[aria-pressed=true]{background:var(--gold)}
 #dexNearby .stat{font-size:9px;line-height:1.65}#dexNearby p{font-size:9px;line-height:1.8}#dexNearby button,#log button{min-height:44px;font:inherit;cursor:pointer}#log button{text-align:left}#dexTotal{padding:4px 12px;font-size:8px}#dexSightings h3{font-size:10px;margin:14px 0 6px}#dexSightings .stat{font-size:9px;line-height:1.6}#spotPlace{width:100%;min-height:44px;padding:6px;font:16px system-ui;user-select:auto;-webkit-user-select:auto}
 .cell.no{background:#cfc6ad;color:#7d745e}
+.cell{color:var(--ink)}button.cell{font-family:inherit;font-size:7px;width:100%;min-width:0;overflow-wrap:break-word}button.cell.no{color:#443d2e}.panel .sci{font:italic 12px system-ui;margin:-6px 0 8px}#dexGrid .group{grid-column:1/-1;font-size:9px;font-weight:normal;margin:8px 0 0}#dexNearby .stat button{min-height:44px;font:inherit;text-align:left;background:#e9e0c8;border:2px solid var(--ink);color:var(--ink)}
 .cell .star{color:#b8302a}
 .links{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .links a,.links button{display:block;text-align:center;font:inherit;font-size:8px;color:var(--ink);background:#e9e0c8;border:3px solid var(--ink);padding:12px 6px;text-decoration:none;box-shadow:3px 3px 0 rgba(0,0,0,.35);cursor:pointer}
@@ -99,18 +100,18 @@ input[type=range]{width:100%}
 <div class="modal" id="mPlace"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="placeTitle"><button type="button" class="x" data-close>Close</button><h2 id="placeTitle">CURRENT PLACE</h2><p>Set the name for this stop. It labels new confirmed sightings until you change it. Leave blank to clear it.</p><form id="placeForm"><label for="placeInput">Place name</label><input type="text" id="placeInput" maxlength="64" placeholder="e.g. Bellingen"><div class="links"><button type="submit">Save place</button></div></form></div></div>
 
 <div class="modal" id="mCard"><div class="panel" id="card"></div></div>
-<div class="modal" id="mDex"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dexTitle"><header class="dex-head"><h2 id="dexTitle">BIRDEX</h2><button type="button" class="x" data-close>Close</button></header><div class="dex-switch" aria-label="Birdex view"><button type="button" data-dex="nearby" aria-pressed="true">Nearby</button><button type="button" data-dex="scene" aria-pressed="false">Scene</button><button type="button" data-dex="all" aria-pressed="false">All sightings</button><button type="button" data-dex="place" aria-pressed="false">By place</button></div><div id="dexTotal" aria-live="polite"></div><div class="panel-scroll" id="dexScroll"><div class="grid" id="dexGrid"></div><div id="dexSightings" hidden></div><div id="dexNearby" hidden></div></div></div></div>
+<div class="modal" id="mDex"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dexTitle"><header class="dex-head"><h2 id="dexTitle">BIRDEX</h2><button type="button" class="x" data-close>Close</button></header><div class="dex-switch" aria-label="Birdex view"><button type="button" data-dex="birds" aria-pressed="true">All</button><button type="button" data-dex="nearby" aria-pressed="false">Nearby</button><button type="button" data-dex="scene" aria-pressed="false">Scene</button><button type="button" data-dex="all" aria-pressed="false">Spotted</button><button type="button" data-dex="place" aria-pressed="false">Places</button></div><div id="dexTotal" aria-live="polite"></div><div class="panel-scroll" id="dexScroll"><div class="grid" id="dexGrid"></div><div id="dexSightings" hidden></div><div id="dexNearby" hidden></div></div></div></div>
 <div class="modal" id="mLog"><div class="panel"><span class="x" data-close>X</span><h2>HEARD TODAY</h2><div id="log"></div>
 <p style="margin-top:12px">Minimum BirdNET score: <span id="thrN">50</span>%</p><input type="range" id="thr" min="20" max="90" step="5" value="50"></div></div>
 <div class="modal" id="mHelp"><div class="panel"><span class="x" data-close>X</span><h2>HOW IT WORKS</h2>
 <!-- Bump this build label and summary whenever the app changes. -->
-<p class="build-info"><strong>v1.6.0 preview</strong> · <time datetime="2026-12-21">21 Dec 2026</time><br>Nearby shows Atlas records, not your sightings. Sightings still total across all stops.</p>
+<p class="build-info"><strong>v1.7.0</strong> · <time datetime="2026-12-27">27 Dec 2026</time><br>110 birds now have their own drawing. Every bird you hear stays in the Birdex, and its new All tab shows the whole catalogue.</p>
 <p><label><input id="includeChickens" type="checkbox"> Include chickens</label><br>Checks for a strong chicken match even if the area filter considers it unlikely. BirdNET calls it Red Junglefowl.</p>
 <p>Tap LISTEN. The phone asks to use the microphone and your location. The microphone is required; location is optional.</p>
 <p>The first time, it downloads the BirdNET bird-sound model (about 95 MB the first time; use Wi-Fi) while you have signal. Before going offline, wait until it says LISTENING, then check it again in airplane mode.</p>
 <p>LIVE: every few seconds it listens to the last 3 seconds of sound. When BirdNET is sure enough, that bird lands with its real name, time and how sure it is. With permission, your phone location helps rank likely species and is saved to this device with each detection. It is not the bird’s position.</p>
 <p>Tap the message box to see every bird heard today and change how sure it must be.</p>
-<p>On a bird's card: PLAY CALL, ATLAS OF LIVING AUSTRALIA, and WE SPOTTED ONE! for a real sighting (a red star in the Birdex). Prefer headphones outdoors. Bird matches pause during playback so the app doesn’t hear its own speaker. Magpie and kookaburra calls work offline once this build is loaded; other calls need a connection.</p>
+<p>Open BIRDEX, then All, to look through the catalogue or mark a bird you saw but didn’t hear. On a bird's card: PLAY CALL, ATLAS OF LIVING AUSTRALIA, and WE SPOTTED ONE! for a real sighting (a red star in the Birdex). Prefer headphones outdoors. Bird matches pause during playback so the app doesn’t hear its own speaker. Magpie and kookaburra calls work offline once this build is loaded; other calls need a connection.</p>
 <p>Tap the place under the clock when you reach a new stop. Bush, Beach and Backyard change the scene, not your place.</p>
 <p>Keep the phone still, screen on, mic facing the trees. Wind and talking make it harder.</p>
 <div class="links"><button type="button" id="exportTrip">Export spotted birds</button></div><p id="tripExportStatus" role="status"></p><p style="font-size:7px">Bird ID: BirdNET+ V3.0, BirdNET-Team. Predictions can be wrong. <a href="models/birdnet-v3/MODEL_LICENSE">Model licence</a> · <a href="models/birdnet-v3/ACCEPTABLE_USE.md">Responsible use</a>.</p>
@@ -145,6 +146,31 @@ const SPR={
  art_duck:["............","......HHH...",".....HHHEKKK",".....HHHHKK.",".....HHH....","....BBBBD...","..BBWBBBD...","TTBBWWBBD...",".BBBBBDD....","....LL......","............"],
  art_king:["............","......HHH...",".....HHHEK..","....HHHHKK..","...BBBBBD...","...BWWBD....","..TBWWBD....","..TTBBD.....","..TT.LL.....","..T.........","............"],
  art_owl:["............",".....HHH....","....HCHHH...","....CHEHH...","...HHHKKH...","...BBBBBD...","..BWWWBBD...","..TWWWBBD...","..TBBBBBD...","....LL......","............"],
+
+ // v1.7.0 silhouettes. G is a second marking colour.
+ art_ibis:["............","......HHH...",".....HHEHK..",".....HHH.KK.",".....HH...K.","....BBB...K.","..BBBBBD....","TTBWWBBD....","TTBBBBD.....","....L.L.....","....L.L....."],
+ art_spoon:[".....CHH....","....CHHEK...",".....HHKKK..",".....HH..KK.",".....BB..KKK","....BBBD.KKK","..BBBBBD....","TTBWWBBD....",".TBBBBD.....","....L.L.....","....L.L....."],
+ art_swan:[".....HHH....","....HHEKKC..","....HH.KK...",".....HH.....","......HH....","......HH....","TT.BBBHHD...","TBBWWBBBD...","TBWWWWBBD...",".BBBBBBD....","....LL......"],
+ art_rail:["............","......CC....",".....HCEKK..",".....HHHK...","....HHHD....","T..BBBBD....","TTBWWWBD....",".TBWWBBD....","...BBBD.....","....L.L.....","....L.LL...."],
+ art_long:["............",".......HHH..","......HHEKK.","......HHHH..",".....BBBD...","....BWBBD...","...BWWBD....","..TBWBD.....",".TTBBLL.....","TTT.........","TT.........."],
+ art_bigbill:["............","......HHH...",".....HHCEKKK",".....HHHHKKK",".....HHH...K","....BBBBD...","...BWWBBD...","..BWWWBD....",".TTBBBD.....","TTT.L.L.....","TT.........."],
+ art_raptor:["............",".....HHHH...","....HHHEHK..","....HHHHKK..","....BBBB.K..","...WBBBBD...","..WWWBBBD...","..WWWBBBD...","..TWWBBD....","..TT.L.L....","..TT.L.L...."],
+ art_curlew:["............",".....HHHH...","....CCCEHK..","....HHGHHKK.",".....HHD....","....BBBBD...","..BWWWBD....","TTBWGWD.....","TT.BBD......","....L.L.....","....L.L....."],
+ art_turkey:["TT..........","TTT....HH...","TTTT..HHEK..",".TTT..HHHK..",".TTBB.HH....","..BBBBCC....","..BWWBBCD...","..BWWWBBD...","...BBBBD....","....L.L.....","....L.L....."],
+ art_chook:["......C.C...","T.....CCC...","TT...HHEHK..","TTT..HHHKK..","TTT..HHC....",".TTBBHHD....","..BWWWBD....","..BWWWBD....","...BBBD.....","....L.L.....","....L.L....."],
+ art_kingf:["............",".....HHHH...","....HHHHEKKK","....CHHHHKKK","....CCCC....","...WBBBBD...","..WWWBBBD...","..WWWBBD....","..TWBBD.....","..T.L.L.....","............"],
+ art_bee:["............","......HHH...",".....HCCEKK.",".....DDDD.K.",".....CCC....","....BBBB....","...WWBBB....","..TWWBB.....",".TTWBB......","TT..LL......","T..........."],
+ art_song:["............","......HHH...",".....HHHEKK.",".....HHHHK..","....BBCBD...","...BWWBBD...","..BWWWBD....","..TWWBD.....",".TTBBD......",".TT.L.L.....","............"],
+ art_sparrow:["............","............","......HHH...",".....HHCEK..",".....CCGKK..","....BBGCD...","...WWBBBD...","..TWWBBD....",".TTBBBD.....","....L.L.....","............"],
+ art_drongo:["............","......HHH...",".....HHHEKK.",".....HHHHK..","....BBBBD...","...BWWBD....","..BWWBD.....","..TWBD......",".TTBLL......","TTTT........","T..TT......."],
+ art_friar:["............","......HHC...",".....HHHEKKK",".....HHHHK..",".....HHGG...","....GGBBD...","...BWWBD....","..TWWBD.....",".TTBBD......","....L.L.....","............"],
+ art_mask:["............","......HHH...",".....HHCEKK.",".....HCCCK..","....BCCBD...","...WWBBBD...","..WWWBBD....","..TWBBD.....",".TTBBD......",".T..L.L.....","............"],
+ art_corella:["............",".....HHH....","....HHHHH...","....HHCEHK..","....HHHCKK..","....BBBB....","...BWWBBD...","...BWWBD....","..TTBBD.....","..TT.LL.....","............"],
+ art_longbill:["............",".....HHH....","....HHHHCK..","....HHCEHKK.","....HHHC.KK.","....CCCB..K.","...BWWBBD...","...BWWBD....","..TTBBD.....","..TT.LL.....","............"],
+ art_dabbler:["............","......HHH...",".....CCCEKKK",".....HHHHKKK","......HHH...","T...BBBBD...","TTBBWWWBBD..",".TBBWGGBBD..","..BBBBBBD...","....LL......","............"],
+ art_darter:["........HH..",".......HHEKK",".......HC...","......HH....","......HH....",".....BBH....","...BWWBBD...","..WWGWBBD...",".TTWWBBD....","TTT.LL......","TT.........."],
+ art_whistler:["............","......HHH...",".....HHHEK..",".....GGGHK..","....CCCCD...","...WWBBBD...","..TWWBBD....",".TTWBBD.....",".TT.L.L.....","............","............"],
+ art_tiny:["............","............","......HHH...",".....CCEHK..",".....HGGH...","....WBGGD...","...WWBBD....","..TTWBB.....","..T.L.L.....","............","............"],
 
  magpie:["............",".......HHH..","......HHHEHK",".....CCCHHKK","....CCBBB...","...BWWBBBD..","TTTBBWBBBD..","TTTBBBBBD...","T...BBD.....",".....L.L....",".....L.L...."],
  lorikeet:["............","......HHH...",".....HHHEHK.",".....HHHHKK.","....BCCHKK..","...BBCCDB...","..TBBWDBB...",".TTBWWBB....","TTTBBBB.....",".T...LL.....",".....LL....."],
@@ -223,6 +249,64 @@ SP.push(
  {id:'woodduck',name:'Australian Wood Duck',shape:'art_duck',sc:{},spots:['ground'],pal:{H:'#6a4a32',B:'#a8a49c',W:'#7a7470',T:'#2a2a2a',K:'#333',E:'#111',L:'#333'}},
  {id:'owlet',name:'Australian Owlet-nightjar',shape:'art_owl',night:true,sc:{},spots:['tree','log'],pal:{H:'#6a6e74',B:'#8a8e94',W:'#55595f',T:'#c8c4bc',E:'#3a3a3a',P:'#111',K:'#333',L:'#c9b28a'}}
 );
+// v1.7.0: most-recorded birds around Melbourne, Sydney and Brisbane (Atlas of Living Australia, 25 km, Dec 2026)
+SP.push(
+ {id:'blackbird',name:'Common Blackbird',shape:'art_song',sc:{yard:6},spots:['ground','fence','tree'],pal:{H:'#1b1b1f',B:'#1b1b1f',W:'#2a2a30',T:'#141418',K:'#f0a01e',E:'#f0a01e',L:'#5a4030',C:'#1b1b1f'}},
+ {id:'starling',name:'Common Starling',shape:'art_song',sc:{yard:6,beach:1},spots:['ground','fence','hoist'],pal:{H:'#2a2440',B:'#24303a',W:'#3a3448',T:'#1c1c26',K:'#d8c050',E:'#111111',L:'#a8604a',C:'#b8b0a0'}},
+ {id:'sparrow',name:'House Sparrow',shape:'art_sparrow',sc:{yard:6},spots:['ground','fence','bath','hoist'],pal:{H:'#7a7a7c',B:'#b8b0a4',W:'#8a5a34',T:'#5a4634',K:'#2a2a2a',E:'#111111',L:'#b08870',C:'#7a4424',G:'#1c1c1c'}},
+ {id:'rockdove',name:'Rock Dove',shape:'art_dove',sc:{yard:5,beach:2},spots:['ground','fence','hoist'],pal:{H:'#4a5468',B:'#8a92a0',W:'#b4bac2',T:'#3c4250',K:'#333333',E:'#e07b39',L:'#c8505a',C:'#3f7a5e'}},
+ {id:'tcrow',name:'Torresian Crow',shape:'art_raven',sc:{yard:5,beach:3,bush:3},spots:['hoist','fence','ground','sand','tent'],pal:{H:'#15151f',B:'#15151f',W:'#24243a',T:'#15151f',K:'#0c0c10',E:'#f5f5f5',L:'#111111'}},
+ {id:'pbutcher',name:'Pied Butcherbird',shape:'art_mask',sc:{yard:5,bush:4},spots:['fence','hoist','tree','log'],pal:{H:'#141414',B:'#f4f4f4',W:'#1c1c1c',T:'#141414',K:'#a4b4c4',E:'#5a3a2a',L:'#444444',C:'#141414'}},
+ {id:'figbird',name:'Australasian Figbird',shape:'art_mask',sc:{yard:5},spots:['tree'],pal:{H:'#161616',B:'#9aa844',W:'#66762e',T:'#3a3e24',K:'#1c1c1c',E:'#e8b060',L:'#c89080',C:'#d8402e'}},
+ {id:'bluefaced',name:'Blue-faced Honeyeater',shape:'art_mask',sc:{yard:5,bush:2},spots:['tree','fence','hoist'],pal:{H:'#161616',B:'#f6f6f0',W:'#8a9a34',T:'#76842e',K:'#2a2a2a',E:'#f4f4d8',L:'#555555',C:'#2f86e0'}},
+ {id:'lewin',name:'Lewin’s Honeyeater',shape:'art_honeyeater',sc:{yard:2,bush:5},spots:['tree','log'],pal:{H:'#4e5a30',B:'#76824a',W:'#566434',T:'#566434',K:'#222222',E:'#9ab0c8',L:'#555555',C:'#f2d85a'}},
+ {id:'brownhe',name:'Brown Honeyeater',shape:'art_honeyeater',sc:{yard:4,bush:2,beach:1},spots:['tree','dune'],pal:{H:'#7a6c4e',B:'#a89c7e',W:'#6e6238',T:'#6e6238',K:'#222222',E:'#111111',L:'#444444',C:'#f2d43a'}},
+ {id:'plumed',name:'White-plumed Honeyeater',shape:'art_honeyeater',sc:{yard:4,bush:2},spots:['tree','fence'],pal:{H:'#a8a848',B:'#bcb890',W:'#7e8048',T:'#7e8048',K:'#222222',E:'#111111',L:'#666666',C:'#fafafa'}},
+ {id:'friar',name:'Noisy Friarbird',shape:'art_friar',sc:{yard:3,bush:4},spots:['tree'],pal:{H:'#1a1a1e',B:'#c8bcaa',W:'#7e7060',T:'#6e6254',K:'#111111',E:'#c0392b',L:'#444444',C:'#1a1a1e',G:'#f0ead8'}},
+ {id:'scaly',name:'Scaly-breasted Lorikeet',shape:'lorikeet',sc:{yard:4,bush:1},spots:['tree','hoist'],pal:{H:'#3fae4e',B:'#3fa84c',W:'#2a8038',T:'#2a8038',K:'#e8402e',E:'#d8602a',L:'#888888',C:'#d8dc4a',D:'#2f8e40'}},
+ {id:'lcorella',name:'Little Corella',shape:'art_corella',sc:{yard:4,beach:1,bush:1},spots:['ground','hoist','tree'],pal:{H:'#fafafa',B:'#f4f4f4',W:'#e2e2e2',T:'#eaeadc',K:'#d8d4c4',E:'#111111',L:'#777777',C:'#7ea4d0'}},
+ {id:'lbcorella',name:'Long-billed Corella',shape:'art_longbill',sc:{yard:3},spots:['ground','hoist'],pal:{H:'#fafafa',B:'#f4f4f4',W:'#e2e2e2',T:'#eaeadc',K:'#d0ccba',E:'#3a6ab0',L:'#777777',C:'#e8684e'}},
+ {id:'palehead',name:'Pale-headed Rosella',shape:'art_rosella',sc:{yard:4,bush:2},spots:['tree','ground'],pal:{H:'#f4eab0',B:'#7ab8e4',W:'#d8c83c',T:'#2f6fc0',K:'#e6e6e6',E:'#111111',L:'#888888',C:'#fafafa'}},
+ {id:'redrump',name:'Red-rumped Parrot',shape:'art_rosella',sc:{yard:4},spots:['ground','tree'],pal:{H:'#36b060',B:'#e8dc4a',W:'#2f8a8a',T:'#c8402e',K:'#4a4a4a',E:'#111111',L:'#888888',C:'#36b060'}},
+ {id:'wibis',name:'Australian White Ibis',shape:'art_ibis',sc:{yard:5,beach:2},spots:['ground','sand','hoist'],pal:{H:'#1c1c1c',B:'#f4f2ea',W:'#e0dccc',T:'#1c1c1c',K:'#1c1c1c',E:'#6a2a2a',L:'#7a3a3a'}},
+ {id:'sibis',name:'Straw-necked Ibis',shape:'art_ibis',sc:{yard:3},spots:['ground'],pal:{H:'#1c1c1c',B:'#f0e8d0',W:'#24404a',T:'#f4f2ea',K:'#1c1c1c',E:'#6a4a2a',L:'#b05050',D:'#e0c050'}},
+ {id:'turkey',name:'Australian Brushturkey',shape:'art_turkey',sc:{yard:3,bush:4},spots:['ground'],pal:{H:'#d8382a',B:'#2a2630',W:'#3a3440',T:'#1e1c24',K:'#1c1c1c',E:'#f0e8c0',L:'#8a6a4a',C:'#f2cc2e'}},
+ {id:'barshoulder',name:'Bar-shouldered Dove',shape:'art_dove',sc:{yard:3,bush:2},spots:['ground','fence','tree'],pal:{H:'#9aa8b4',B:'#dca898',W:'#9a6e48',T:'#7a5a40',K:'#6a88a8',E:'#e8d86a',L:'#c05060',C:'#c87840'}},
+ {id:'koel',name:'Eastern Koel',shape:'art_long',sc:{yard:4,bush:2},spots:['tree'],pal:{H:'#16182a',B:'#16182a',W:'#262c4a',T:'#16182a',K:'#c8ccb0',E:'#e0282a',L:'#666666'}},
+ {id:'channel',name:'Channel-billed Cuckoo',shape:'art_bigbill',sc:{yard:2,bush:3},spots:['tree'],pal:{H:'#b4b8be',B:'#d0d2d4',W:'#7c8288',T:'#5c6268',K:'#d8c49a',E:'#e0282a',L:'#555555',C:'#d8382a'}},
+ {id:'cuckshrike',name:'Black-faced Cuckooshrike',shape:'art_mask',sc:{yard:4,bush:4},spots:['tree','hoist'],pal:{H:'#a6b0ba',B:'#dce0e4',W:'#8a949e',T:'#5c646c',K:'#1a1a1a',E:'#3a3a3a',L:'#222222',C:'#141416'}},
+ {id:'oriole',name:'Olive-backed Oriole',shape:'art_song',sc:{yard:2,bush:4},spots:['tree'],pal:{H:'#7e9040',B:'#f0eee0',W:'#76883a',T:'#5e6a4a',K:'#e87850',E:'#d8302a',L:'#555555',C:'#5a5a4a'}},
+ {id:'drongo',name:'Spangled Drongo',shape:'art_drongo',sc:{yard:2,bush:4},spots:['tree','fence'],pal:{H:'#141a2a',B:'#141a2a',W:'#22405a',T:'#141a2a',K:'#111111',E:'#e0302a',L:'#222222'}},
+ {id:'beeeater',name:'Rainbow Bee-eater',shape:'art_bee',sc:{yard:2,beach:2,bush:4},spots:['fence','log','dune','tree'],pal:{H:'#c87a34',B:'#5cb87a',W:'#3f9a4a',T:'#2f78c0',K:'#1a1a1a',E:'#d8302a',L:'#555555',C:'#161616',D:'#f4d23a'}},
+ {id:'sacred',name:'Sacred Kingfisher',shape:'art_kingf',sc:{yard:2,beach:2,bush:4},spots:['fence','log','post','tree'],pal:{H:'#1f7f86',B:'#f0d8ac',W:'#2a92b0',T:'#2470a0',K:'#2a2a2e',E:'#0c1c20',L:'#777777',C:'#faf4e4'}},
+ {id:'rwhistler',name:'Rufous Whistler',shape:'art_whistler',sc:{bush:6,yard:1},spots:['tree','log'],pal:{H:'#7c8288',B:'#d88a48',W:'#6e7276',T:'#4a4e54',K:'#222222',E:'#b03a2a',L:'#444444',C:'#161616',G:'#fafafa'}},
+ {id:'gwhistler',name:'Golden Whistler',shape:'art_whistler',sc:{bush:5,yard:1},spots:['tree','log'],pal:{H:'#161616',B:'#f4c82a',W:'#76863a',T:'#3a3e34',K:'#161616',E:'#8a3a2a',L:'#444444',C:'#161616',G:'#fafafa'}},
+ {id:'stripard',name:'Striated Pardalote',shape:'art_tiny',sc:{yard:3,bush:5},spots:['tree'],pal:{H:'#161616',B:'#f0e8d0',W:'#4a4638',T:'#1c1c1c',K:'#222222',E:'#6a6a5a',L:'#888888',C:'#f6f2e4',G:'#f2cc2e'}},
+ {id:'scrubwren',name:'White-browed Scrubwren',shape:'art_tiny',sc:{yard:2,bush:5,beach:1},spots:['ground','log','dune'],pal:{H:'#6a543a',B:'#b09a72',W:'#5a4630',T:'#5a4630',K:'#2a2a2a',E:'#f4e88a',L:'#c09080',C:'#f4efe0',G:'#d8d0bc'}},
+ {id:'scarlet',name:'Scarlet Honeyeater',shape:'art_honeyeater',sc:{yard:2,bush:4},spots:['tree'],pal:{H:'#d8242a',B:'#e8dcd4',W:'#1c1c1c',T:'#1c1c1c',K:'#1a1a1a',E:'#1a1a1a',L:'#444444',C:'#d8242a'}},
+ {id:'mistletoe',name:'Mistletoebird',shape:'art_tiny',sc:{yard:2,bush:4},spots:['tree'],pal:{H:'#1c2450',B:'#f4f0e8',W:'#1c2450',T:'#1c2450',K:'#1c1c1c',E:'#e8e8f0',L:'#333333',C:'#1c2450',G:'#d82c2a'}},
+ {id:'redback',name:'Red-backed Fairywren',shape:'art_wren',sc:{bush:3,yard:2},spots:['ground','log','fence'],pal:{H:'#161414',B:'#161414',W:'#dc3a26',T:'#161414',K:'#111111',E:'#e8e0d8',L:'#8a6a4a'}},
+ {id:'variegated',name:'Variegated Fairywren',shape:'art_wren',sc:{bush:3,beach:2,yard:1},spots:['ground','log','dune'],pal:{H:'#4aa4f0',B:'#1c1e3a',W:'#b0502a',T:'#3a6ab0',K:'#111111',E:'#111111',L:'#7a5a3a'}},
+ {id:'ftcuckoo',name:'Fan-tailed Cuckoo',shape:'art_long',sc:{bush:5,yard:1},spots:['tree','log'],pal:{H:'#7e8890',B:'#d8a070',W:'#5e6870',T:'#4a5258',K:'#2a2a2a',E:'#f2cc2e',L:'#c8a840'}},
+ {id:'rfantail',name:'Rufous Fantail',shape:'art_fantail',sc:{bush:4},spots:['tree','log'],pal:{H:'#8a5a3a',B:'#f0e6d4',W:'#9a5630',T:'#c8642a',K:'#333333',E:'#1c1c1c',L:'#777777'}},
+ {id:'stonecurlew',name:'Bush Stone-curlew',shape:'art_curlew',night:true,sc:{yard:3,beach:1,bush:2},spots:['ground','sand'],pal:{H:'#b8ac98',B:'#ccc2ae',W:'#8a7c68',T:'#6e6252',K:'#222222',E:'#f2cc2e',L:'#b8a86a',C:'#4a3e32',G:'#3a3028'}},
+ {id:'dollarbird',name:'Dollarbird',shape:'art_song',sc:{yard:2,bush:3},spots:['tree','hoist'],pal:{H:'#6a5444',B:'#4a9a90',W:'#2f7f9a',T:'#263a70',K:'#e0402a',E:'#111111',L:'#d8503a',C:'#6a54b8'}},
+ {id:'moorhen',name:'Dusky Moorhen',shape:'art_rail',sc:{yard:3},spots:['ground','bath'],pal:{H:'#26282e',B:'#34363e',W:'#40382e',T:'#e8e4d8',K:'#f0b42e',E:'#8a7a3a',L:'#b8a83e',C:'#e0382a'}},
+ {id:'swamphen',name:'Australasian Swamphen',shape:'art_rail',sc:{yard:3},spots:['ground'],pal:{H:'#1a1c24',B:'#2c48b8',W:'#1a1e2a',T:'#f0f0ec',K:'#d8302a',E:'#8a2a2a',L:'#c87860',C:'#d8302a'}},
+ {id:'coot',name:'Eurasian Coot',shape:'art_rail',sc:{yard:3},spots:['ground','bath'],pal:{H:'#1c1c20',B:'#34343a',W:'#2a2a30',T:'#1c1c20',K:'#f4f0ec',E:'#d8302a',L:'#8a9a84',C:'#fafafa'}},
+ {id:'swan',name:'Black Swan',shape:'art_swan',sc:{yard:2,beach:2},spots:['ground','sand'],pal:{H:'#1a1a1e',B:'#1e1e24',W:'#36363e',T:'#f0f0ec',K:'#d8302a',E:'#f0e0d8',L:'#222222',C:'#fafafa'}},
+ {id:'blackduck',name:'Pacific Black Duck',shape:'art_dabbler',sc:{yard:5},spots:['ground','bath'],pal:{H:'#e8d8b0',B:'#7a5e44',W:'#5e4834',T:'#4a3828',K:'#6a747a',E:'#111111',L:'#c88a3a',C:'#2a2018',G:'#2f9a6a'}},
+ {id:'ctteal',name:'Chestnut Teal',shape:'art_dabbler',sc:{yard:3,beach:1},spots:['ground','bath','rock'],pal:{H:'#1f6a50',B:'#a85a30',W:'#5a4030',T:'#1c1c1c',K:'#5a6a7a',E:'#d8302a',L:'#7a7a6a',C:'#1f6a50',G:'#f0ece0'}},
+ {id:'spoonbill',name:'Royal Spoonbill',shape:'art_spoon',sc:{beach:3,yard:1},spots:['sand','rock','ground'],pal:{H:'#fafafa',B:'#f8f8f4',W:'#e4e4e0',T:'#f0f0ec',K:'#1a1a1a',E:'#d8302a',L:'#1a1a1a',C:'#fafafa'}},
+ {id:'lbcorm',name:'Little Black Cormorant',shape:'art_cormorant',sc:{beach:4,yard:1},spots:['post','rock'],pal:{H:'#16181a',B:'#1a1e20',W:'#2a3430',T:'#141416',K:'#6a6e74',E:'#2f9a7a',L:'#1a1a1a'}},
+ {id:'darter',name:'Australasian Darter',shape:'art_darter',sc:{beach:2,yard:1},spots:['post','rock','hoist'],pal:{H:'#1e1c1c',B:'#1e1c1c',W:'#2c2a2a',T:'#161616',K:'#d8b85a',E:'#f0e0a0',L:'#9a8a6a',C:'#fafafa',G:'#e8e4dc'}},
+ {id:'seaeagle',name:'White-bellied Sea-Eagle',shape:'art_raptor',sc:{beach:3},spots:['post','rock','tree'],pal:{H:'#fafafa',B:'#fafafa',W:'#70767c',T:'#f0f0ec',K:'#6a7480',E:'#3a2a1a',L:'#e8dcb0'}},
+ {id:'whistkite',name:'Whistling Kite',shape:'art_raptor',sc:{beach:2,bush:2},spots:['post','tree'],pal:{H:'#c8a474',B:'#d0b084',W:'#6e5238',T:'#b89c74',K:'#3a3a3a',E:'#3a2a1a',L:'#c8c0a8'}},
+ {id:'kestrel',name:'Nankeen Kestrel',shape:'art_raptor',sc:{yard:2,beach:2,bush:1},spots:['hoist','post','fence','dune'],pal:{H:'#b8b0a8',B:'#f4e8d4',W:'#c0683a',T:'#a8a8a8',K:'#4a5460',E:'#1a1a1a',L:'#f0c02e'}},
+ {id:'chicken',name:'Chicken',shape:'art_chook',sc:{yard:2},spots:['ground','fence'],pal:{H:'#d08434',B:'#b8602c',W:'#8a3e20',T:'#1e4a40',K:'#e8b84a',E:'#111111',L:'#f0c02e',C:'#dc2a26'}}
+);
+const SCI={lori:'Trichoglossus moluccanus',miner:'Manorina melanocephala',myna:'Acridotheres tristis',magpie:'Gymnorhina tibicen',mlark:'Grallina cyanoleuca',rwattle:'Anthochaera carunculata',lwattle:'Anthochaera chrysoptera',raven:'Corvus mellori',dove:'Spilopelia chinensis',crestpig:'Ocyphaps lophotes',fairy:'Malurus cyaneus',silver:'Zosterops lateralis',willie:'Rhipidura leucophrys',rosella:'Platycercus eximius',galah:'Eolophus roseicapilla',cocky:'Cacatua galerita',kooka:'Dacelo novaeguineae',boobook:'Ninox boobook',frog:'Podargus strigoides',sgull:'Chroicocephalus novaehollandiae',pgull:'Larus pacificus',pied:'Haematopus longirostris',sooty:'Haematopus fuliginosus',hooded:'Thinornis cucullatus',tern:'Thalasseus bergii',pelican:'Pelecanus conspicillatus',cormo:'Microcarbo melanoleucos',heron:'Egretta novaehollandiae',lapwing:'Vanellus miles',nhh:'Phylidonyris novaehollandiae',penguin:'Eudyptula minor',lyre:'Menura novaehollandiae',robin:'Eopsaltria australis',shrike:'Colluricincla harmonica',crimson:'Platycercus elegans',whip:'Psophodes olivaceus',ytbc:'Zanda funerea',gang:'Callocephalon fimbriatum',king:'Alisterus scapularis',fantail:'Rhipidura albiscapa',creeper:'Cormobates leucophaea',powerful:'Ninox strenua',yfhe:'Caligavis chrysops',spine:'Acanthorhynchus tenuirostris',pard:'Pardalotus punctatus',bell:'Manorina melanophrys',swallow:'Hirundo neoxena',yt:'Lichenostomus melanops',thorn:'Acanthiza pusilla',finch:'Neochmia temporalis',curra:'Strepera graculina',araven:'Corvus coronoides',butcher:'Cracticus torquatus',bronze:'Phaps chalcoptera',bower:'Ptilonorhynchus violaceus',woodduck:'Chenonetta jubata',owlet:'Aegotheles cristatus',blackbird:'Turdus merula',starling:'Sturnus vulgaris',sparrow:'Passer domesticus',rockdove:'Columba livia',tcrow:'Corvus orru',pbutcher:'Cracticus nigrogularis',figbird:'Sphecotheres vieilloti',bluefaced:'Entomyzon cyanotis',lewin:'Meliphaga lewinii',brownhe:'Lichmera indistincta',plumed:'Ptilotula penicillata',friar:'Philemon corniculatus',scaly:'Trichoglossus chlorolepidotus',lcorella:'Cacatua sanguinea',lbcorella:'Cacatua tenuirostris',palehead:'Platycercus adscitus',redrump:'Psephotus haematonotus',wibis:'Threskiornis molucca',sibis:'Threskiornis spinicollis',turkey:'Alectura lathami',barshoulder:'Geopelia humeralis',koel:'Eudynamys orientalis',channel:'Scythrops novaehollandiae',cuckshrike:'Coracina novaehollandiae',oriole:'Oriolus sagittatus',drongo:'Dicrurus bracteatus',beeeater:'Merops ornatus',sacred:'Todiramphus sanctus',rwhistler:'Pachycephala rufiventris',gwhistler:'Pachycephala pectoralis',stripard:'Pardalotus striatus',scrubwren:'Sericornis frontalis',scarlet:'Myzomela sanguinolenta',mistletoe:'Dicaeum hirundinaceum',redback:'Malurus melanocephalus',variegated:'Malurus lamberti',ftcuckoo:'Cacomantis flabelliformis',rfantail:'Rhipidura rufifrons',stonecurlew:'Burhinus grallarius',dollarbird:'Eurystomus orientalis',moorhen:'Gallinula tenebrosa',swamphen:'Porphyrio porphyrio',coot:'Fulica atra',swan:'Cygnus atratus',blackduck:'Anas superciliosa',ctteal:'Anas castanea',spoonbill:'Platalea regia',lbcorm:'Phalacrocorax sulcirostris',darter:'Anhinga novaehollandiae',seaeagle:'Icthyophaga leucogaster',whistkite:'Haliastur sphenurus',kestrel:'Falco cenchroides',chicken:'Gallus gallus'};
+for(const sp of SP)sp.sci=SCI[sp.id];
 // ---------- state ----------
 const KEY='backyard-birds-v2';
 let store={seen:{},day:'',counts:{},last:{},spot:{},extra:{},log:[]};
@@ -238,13 +322,15 @@ try{
    }
  }
 }catch(e){}
-for(const k of ['spot','extra'])if(!store[k])store[k]={};if(!store.log)store.log=[];
+for(const k of ['spot','extra','homes','seen','counts','last'])if(!store[k])store[k]={};if(!store.log)store.log=[];
 const SCENES={yard:'BACKYARD',beach:'BEACH',bush:'BUSH'};let scene='bush';try{const sc=localStorage.getItem(KEY+'-scene');if(SCENES[sc])scene=sc}catch(e){}
 let anim={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 const now=()=>new Date();
 const hourF=d=>d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;
 const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+// 2026-12-7 and 2026-12-07 are the same day; always store the second.
+const isoDay=v=>{const m=String(v||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):v};
 const fmt=d=>{let h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+ap};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -252,14 +338,41 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const norm=s=>String(s).toLowerCase().replace(/gray/g,'grey').replace(/[^a-z]/g,'');
 function hashPal(name){let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))>>>0;const hue=h%360,c=(l,s)=>`hsl(${hue},${s}%,${l}%)`;
   return{H:c(30,30),B:c(62,35),W:c(40,30),T:c(35,30),K:'#333',E:'#111',L:'#666',C:c(30,30),D:c(25,30),P:'#111'}}
+const GENERIC=[[/owl|boobook|frogmouth|nightjar/i,'owl'],[/eagle|kite|falcon|hawk|kestrel|harrier|hobby|osprey/i,'art_raptor'],[/kingfisher|kookaburra/i,'art_kingf'],
+  [/duck|teal|shoveler|shelduck|goose|grebe|hardhead/i,'art_dabbler'],[/ibis/i,'art_ibis'],[/egret|heron|bittern|crane|stork/i,'art_heron'],[/moorhen|\bcrake\b|\brail\b|jacana|native-?hen/i,'art_rail'],
+  [/cormorant|shag/i,'art_cormorant'],[/gull/i,'art_gull'],[/\btern\b/i,'art_tern'],[/lapwing|plover|stilt|sandpiper|curlew|godwit|dotterel|snipe|avocet/i,'wader'],
+  [/cockatoo|corella/i,'crest'],[/lorikeet|parrot|rosella|budgerigar|cockatiel|ringneck/i,'art_king'],[/cuckoo|koel|coucal/i,'art_long'],[/dove|pigeon/i,'art_dove'],
+  [/fairy-?wren|emu-?wren/i,'art_wren'],[/swallow|martin|swift/i,'art_swallow'],[/fantail/i,'art_fantail'],[/honeyeater|friarbird|spinebill/i,'art_honeyeater'],[/raven|\bcrow\b/i,'art_raven'],
+  [/wren|thornbill|pardalote|finch|robin|silvereye|warbler|gerygone|whistler|weebill|munia|pipit|grassbird|cisticola/i,'small']];
+const genericShape=name=>(GENERIC.find(([re])=>re.test(name))||[0,'med'])[1];
 function addExtra(name,sci){const id='x_'+norm(name);let s=SP.find(x=>x.id===id);if(s)return s;
-  s={id,name,sci,shape:/owl|boobook|frogmouth|nightjar/i.test(name)?'owl':/wren|thornbill|pardalote|finch|robin|silvereye|fantail|warbler|gerygone|scrubwren|spinebill|whistler|swallow|martin/i.test(name)?'small':/heron|egret|ibis|lapwing|plover|stilt|sandpiper|crane/i.test(name)?'wader':/cockatoo|corella|galah/i.test(name)?'crest':'med',
+  s={id,name,sci,shape:genericShape(name),
      sc:{},spots:['tree','log','tent','ground','fence','hoist','sand','rock','post','dune','bath'],pal:hashPal(name),gen:true};
   SP.push(s);store.extra[id]={name,sci};save();return s}
-for(const id in store.extra){const e=store.extra[id];addExtra(e.name,e.sci)}
-// BirdNET uses eBird names; these three have different Australian names
-const AKA={manedduck:'australianwoodduck',redbrowedfiretail:'redbrowedfinch',greatcrestedtern:'crestedtern'};
+// BirdNET uses eBird names; these have different Australian names
+const AKA={manedduck:'australianwoodduck',redbrowedfiretail:'redbrowedfinch',greatcrestedtern:'crestedtern',pacifickoel:'easternkoel',australiangoldenwhistler:'goldenwhistler',scarletmyzomela:'scarlethoneyeater',orientaldollarbird:'dollarbird',australianrufousfantail:'rufousfantail',purpleswamphen:'australasianswamphen',redjunglefowl:'chicken',rockpigeon:'rockdove'};
 const findSp=name=>{const k=AKA[norm(name)]||norm(name);return SP.find(s=>norm(s.name)===k)};
+// A heard bird that now has its own drawing keeps its history under the new catalogue entry.
+function adoptExtra(db,from,to){
+  if(db.seen?.[from]){db.seen[to]=db.seen[to]||db.seen[from];delete db.seen[from]}
+  if(db.spot?.[from]){db.spot[to]=db.spot[to]||db.spot[from];delete db.spot[from]}
+  if(db.counts?.[from]){db.counts[to]=(db.counts[to]||0)+db.counts[from];delete db.counts[from]}
+  if(db.last?.[from]){if(!db.last[to]||(db.last[from].ms||0)>(db.last[to].ms||0))db.last[to]=db.last[from];delete db.last[from]}
+  if(db.homes?.[from]){db.homes[to]=[...new Set([...(db.homes[to]||[]),...db.homes[from]])];delete db.homes[from]}
+  if(Array.isArray(db.sightings))for(const row of db.sightings)if(row.id===from)row.id=to;
+  delete db.extra[from];
+}
+{let moved=false;
+ for(const id of Object.keys(store.extra)){const e=store.extra[id],drawn=findSp(e.name);
+   if(drawn&&!drawn.gen){adoptExtra(store,id,drawn.id);moved=true}else addExtra(e.name,e.sci)}
+ if(Array.isArray(store.sightings))for(const row of store.sightings){const d=isoDay(row.date);if(d!==row.date){row.date=d;moved=true}}
+ if(moved)save();
+}
+// Which scenes list a bird: its usual ones, wherever it was heard, or every scene if that was never saved.
+function inScene(sp,sc,db){
+  if(sp.sc[sc]||db.homes?.[sp.id]?.includes(sc))return true;
+  return !!(db.seen[sp.id]||db.spot[sp.id])&&!Object.keys(sp.sc).length&&!db.homes?.[sp.id]?.length;
+}
 
 // ---------- canvas ----------
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -461,7 +574,8 @@ function record(sp,d,conf,real,location){
   const isNew=!store.seen[sp.id];if(isNew)store.seen[sp.id]=fmt(d)+' '+d.toLocaleDateString('en-AU');
   store.counts[sp.id]=(store.counts[sp.id]||0)+1;store.last[sp.id]={t:fmt(d),ms:+d,c:conf,real:true};
   store.log.unshift({t:fmt(d),ms:+d,n:sp.name,c:conf,location:location??null});store.log=store.log.slice(0,200);
-  if(!sp.sc[scene])sp.sc[scene]=1;
+  const homes=store.homes||(store.homes={});
+  if(!sp.sc[scene]&&!(homes[sp.id]||[]).includes(scene))homes[sp.id]=[...(homes[sp.id]||[]),scene];
   save();return isNew;
 }
 function update(dt){
@@ -599,7 +713,7 @@ async function analyse(pcm){
     if(thisRun!==run||!live||callPlaying||thisCall!==callEpoch)return;
     const best=(r.prediction||[]).filter(p=>p.name).map(p=>({...p,score:p.confidence})).sort((a,b)=>b.score-a.score)[0];
     if(best&&best.score>=thr){
-      const sp=findSp(best.name)||addExtra(best.name);
+      const sp=findSp(best.name)||addExtra(best.name,best.scientific);
       const d=now(),conf=Math.round(best.score*100),isNew=record(sp,d,conf,true,listeningLocation);
       if(isNew===null)return;
       $('ticker').innerHTML=(isNew?'<b>NEW BIRD! </b>':'<b>HEARD: </b>')+esc(sp.name.toUpperCase())+'<br>'+fmt(d)+' &middot; '+conf+'% BirdNET score';
@@ -760,21 +874,28 @@ function makeCallPlayer(sp){
   if(Object.hasOwn(LOCAL_CALLS,sp.id)){showClip(LOCAL_CALLS[sp.id]);return}
   if(navigator.onLine===false){unavailable('This recording needs a connection.');return}
   button.textContent='Finding call…';
-  const params=new URLSearchParams({taxon_name:sp.name,quality_grade:'research',sounds:'true',sound_license:'cc0,cc-by',per_page:'15',locale:'en'});
-  const timer=setTimeout(()=>query.abort(),7000);
-  fetch('https://api.inaturalist.org/v1/observations?'+params,{signal:query.signal,credentials:'omit',referrerPolicy:'no-referrer'})
-    .then(r=>{if(!r.ok)throw new Error('Recording service unavailable');return r.json()})
-    .then(data=>{if(closed)return;const clip=pickCall(data.results,sp.name,t=>!!audio.canPlayType(t));if(clip)showClip(clip);else unavailable('No verified playable recording found for this bird.')})
-    .catch(()=>unavailable('Couldn’t reach the recording library.')).finally(()=>clearTimeout(timer));
+  const timer=setTimeout(()=>query.abort(),9000);
+  (async()=>{
+    for(const name of [sp.name,sp.sci]){
+      if(!name)continue;
+      const params=new URLSearchParams({taxon_name:name,quality_grade:'research',sounds:'true',sound_license:'cc0,cc-by',per_page:'15',locale:'en'});
+      const r=await fetch('https://api.inaturalist.org/v1/observations?'+params,{signal:query.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!r.ok)throw new Error('Recording service unavailable');
+      const clip=pickCall((await r.json()).results,name,t=>!!audio.canPlayType(t));
+      if(closed)return;
+      if(clip){showClip(clip);return}
+    }
+    unavailable('No verified playable recording found for this bird.');
+  })().catch(()=>unavailable('Couldn’t reach the recording library.')).finally(()=>clearTimeout(timer));
 }
 function openCard(sp){
   disposeCall();
-  const last=store.last[sp.id]||{},cnt=store.counts[sp.id]||0;
-  $('card').innerHTML=`<span class="x" data-close>X</span><h2>${esc(sp.name.toUpperCase())}</h2>`;
+  const last=store.last[sp.id]||{},cnt=store.day===dayKey(now())?store.counts[sp.id]||0:0;
+  $('card').innerHTML=`<span class="x" data-close>X</span><h2>${esc(sp.name.toUpperCase())}</h2>${sp.sci?'<p class="sci">'+esc(sp.sci)+'</p>':''}`;
   const big=spriteCanvas(sp);big.className='big';$('card').appendChild(big);
   $('card').insertAdjacentHTML('beforeend',`<div class="stat"><span>Heard today</span><span>${cnt}</span></div><div class="stat"><span>Last heard</span><span>${last.t||'-'}</span></div><div class="stat"><span>How sure</span><span>${last.c?last.c+'%'+(last.real?' (BirdNET)':' (demo)'):'-'}</span></div><div class="stat"><span>First ever</span><span>${store.seen[sp.id]||'-'}</span></div><div class="stat"><span>Shift</span><span>${sp.night?'Night':'Day'}</span></div>${sp.gen?'<div class="stat"><span>Picture</span><span>generic sprite</span></div>':''}<div class="stat"><span>Really spotted</span><span id="spotN">${esc(store.spot[sp.id]||'-')}</span></div><div class="links"><label for="spotPlace">Where did you see it? (optional)</label><input type="text" id="spotPlace" maxlength="64" placeholder="e.g. Bellingen" autocomplete="off"><button id="bSpot">WE SPOTTED ONE!</button><button type="button" id="bCall" disabled>Play call</button><audio id="callAudio" preload="none" hidden></audio><div class="call-note" id="callNote"></div><span id="callStatus" role="status"></span><a href="https://bie.ala.org.au/search?q=${encodeURIComponent(sp.name)}" target="_blank" rel="noopener">ATLAS OF LIVING AUSTRALIA</a></div>`);
   $('spotPlace').value=placeName(store.currentPlace);
-  $('bSpot').onclick=()=>{const d=now();recordSighting(store,sp.id,$('spotPlace').value,dayKey(d));store.spot[sp.id]=fmt(d)+' '+d.toLocaleDateString('en-AU');save();$('spotN').textContent=store.spot[sp.id];$('bSpot').classList.add('on');toast('LOGGED!')};
+  $('bSpot').onclick=()=>{const d=now();recordSighting(store,sp.id,$('spotPlace').value,isoDay(dayKey(d)));store.spot[sp.id]=fmt(d)+' '+d.toLocaleDateString('en-AU');save();$('spotN').textContent=store.spot[sp.id];$('bSpot').classList.add('on');toast('LOGGED!')};
   $('mCard').classList.add('show');makeCallPlayer(sp);
 }
 // Small, cached thumbnails share one drawing surface instead of one canvas per card.
@@ -799,7 +920,7 @@ function closeModal(modal){
   if(modal.id==='mCard')disposeCall();
   if(modal.id==='mDex'&&dexJob){cancelAnimationFrame(dexJob);dexJob=0}
 }
-let dexMode='nearby', nearBusy=false, nearLast=0, nearState='', nearRows=[];
+let dexMode='birds', nearBusy=false, nearLast=0, nearState='', nearRows=[];
 const nearOpt=KEY+'-nearby-v1', nearCache=nearOpt+'-cache';
 function localRead(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(_){return null}}
 function localWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(_){}}
@@ -813,7 +934,11 @@ function renderNearby(){
   }
   for(const row of nearRows){
     const entry=add('div','');entry.className='stat';
-    const n=document.createElement('span'), sc=document.createElement('span');n.textContent=row.name;sc.textContent=row.scientific===row.name?'':row.scientific;entry.append(n,sc);
+    const n=document.createElement('span'), sc=document.createElement('span');sc.textContent=row.scientific===row.name?'':row.scientific;
+    const sci=row.scientific.replace(/ \([^)]*\)/g,''),sp=SP.find(x=>x.sci===sci)||findSp(row.name);
+    if(sp){const b=document.createElement('button');b.type='button';b.textContent=row.name;b.onclick=()=>{closeModal($('mDex'));openCard(sp)};n.append(b)}
+    else n.textContent=row.name;
+    entry.append(n,sc);
   }
   const refresh=add('button','Refresh nearby');refresh.type='button';refresh.disabled=nearBusy;refresh.onclick=()=>refreshNearby(true);
   const off=add('button','Turn off nearby');off.type='button';off.onclick=()=>{localWrite(nearOpt,false);try{localStorage.removeItem(nearCache)}catch(_){}nearState='';nearRows=[];renderNearby()};
@@ -881,29 +1006,36 @@ function renderSightings(rows,byPlace){
 function openDex(){
   const modal=$('mDex'),g=$('dexGrid');
   if(dexJob)cancelAnimationFrame(dexJob);
-  const list=SP.filter(sp=>sp.sc[scene]).map(sp=>({sp,seen:!!(store.seen[sp.id]||store.spot[sp.id]),spotted:!!store.spot[sp.id]}));
-  $('dexTitle').textContent=`BIRDEX ${SCENES[scene]} ${list.filter(x=>x.seen).length}/${list.length}`;
+  const every=dexMode==='birds';
+  const list=SP.filter(sp=>every||inScene(sp,scene,store)).map(sp=>({sp,seen:!!(store.seen[sp.id]||store.spot[sp.id]),spotted:!!store.spot[sp.id]}));
+  if(every)list.sort((a,b)=>b.seen-a.seen||a.sp.name.localeCompare(b.sp.name,'en-AU'));
+  $('dexTitle').textContent=`BIRDEX ${every?'':SCENES[scene]+' '}${list.filter(x=>x.seen).length}/${list.length}`;
   g.replaceChildren();modal.classList.add('show');$('dexScroll').scrollTop=0;
   const sightings=sightingEntries(store), total=new Set(sightings.map(x=>x.id)).size;
   $('dexTotal').textContent=total+' species spotted across all stops';
   document.querySelectorAll('[data-dex]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.dex===dexMode)));
-  $('dexSightings').hidden=dexMode==='scene'||dexMode==='nearby';
+  $('dexSightings').hidden=!['all','place'].includes(dexMode);
   $('dexNearby').hidden=dexMode!=='nearby';
-  g.style.display=dexMode==='scene'?'':'none';
+  g.style.display=every||dexMode==='scene'?'':'none';
   if(dexMode==='nearby'){$('dexTitle').textContent='NEARBY BIRDS';renderNearby();refreshNearby();return}
-  if(dexMode!=='scene'){$('dexTitle').textContent=dexMode==='all'?'ALL SIGHTINGS':'BY PLACE';renderSightings(sightings,dexMode==='place');return}
+  if(!every&&dexMode!=='scene'){$('dexTitle').textContent=dexMode==='all'?'ALL SIGHTINGS':'BY PLACE';renderSightings(sightings,dexMode==='place');return}
   let i=0;
   function batch(){
     dexJob=0;
     if(!modal.classList.contains('show'))return;
     const f=document.createDocumentFragment();
     for(let stop=Math.min(i+6,list.length);i<stop;i++){
-      const {sp,seen,spotted}=list[i],cell=document.createElement('div');
+      const {sp,seen,spotted}=list[i],open=seen||every,cell=document.createElement(open?'button':'div');
+      if(open)cell.type='button';
+      if(every&&(i===0||list[i-1].seen!==seen)){
+        const h=document.createElement('h3'),n=list.filter(x=>x.seen===seen).length;h.className='group';
+        h.textContent=(seen?'HEARD OR SPOTTED ':'STILL TO FIND ')+n;f.appendChild(h);
+      }
       cell.className='cell'+(seen?'':' no');
       const img=document.createElement('img');img.width=12;img.height=11;img.alt='';img.src=dexThumb(sp,seen);
       cell.appendChild(img);
-      cell.insertAdjacentHTML('beforeend',seen?esc(sp.name)+(spotted?' <span class="star">&#9733;</span>':''):'???');
-      if(seen)cell.onclick=()=>{closeModal(modal);openCard(sp)};
+      cell.insertAdjacentHTML('beforeend',open?esc(sp.name)+(spotted?' <span class="star">&#9733;</span>':''):'???');
+      if(open)cell.onclick=()=>{closeModal(modal);openCard(sp)};
       f.appendChild(cell);
     }
     g.appendChild(f);

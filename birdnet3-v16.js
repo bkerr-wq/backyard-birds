@@ -3,7 +3,7 @@ import * as ort from './models/birdnet-v3/ort.wasm.min.mjs';
 ort.env.wasm.wasmPaths = new URL('./models/birdnet-v3/', import.meta.url).href;
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.proxy = false;
-let acoustic,labels,geo,tf,geoModel,geoIndex,busy=false;
+let acoustic,labels,geo,tf,geoModel,geoIndex,geoNames,busy=false;
 const root='./models/birdnet-v3/';
 const appNames={'Ninox boobook':'Southern Boobook','Thalasseus bergii':'Crested Tern','Chenonetta jubata':'Australian Wood Duck'};
 function tell(message,fields={}){self.postMessage({message,...fields})}
@@ -34,13 +34,19 @@ async function locationScores(latitude,longitude){
     tf=globalThis.tf;
     await tf.setBackend('cpu');
     const [model,text]=await Promise.all([tf.loadGraphModel('models/birdnet/area-model/model.json'),read('models/birdnet/labels/en_us.txt','text')]);
-    geoModel=model;geoIndex=new Map(text.split(/\r?\n/).map((row,i)=>[row.split('_')[0],i]));
+    geoModel=model;
+    const rows=text.split(/\r?\n/).map(row=>row.split('_'));
+    geoIndex=new Map(rows.map((row,i)=>[row[0],i]));
+    geoNames=new Map(rows.map((row,i)=>[plain(row[1]),i]));
   }
   const date=new Date();
   const week=date.getMonth()*4+Math.min(4,Math.ceil(date.getDate()/7));
   const scores=tf.tidy(()=>geoModel.predict(tf.tensor2d([[latitude,longitude,week]])));
   try{geo=await scores.data()}finally{scores.dispose()}
 }
+// The area model uses older scientific names. Fall back to the common name for renamed species.
+const plain=s=>String(s||'').toLowerCase().replace(/gray/g,'grey').replace(/[^a-z]/g,'');
+function geoSlot(scientific,name){return geoIndex?.get(scientific)??geoNames?.get(plain(name))}
 // Keep the wild-bird region test unchanged, with a narrow opt-in for chickens.
 function allowedBird(scientific,confidence,geoscore,includeChickens){
   if(!Number.isFinite(confidence)||confidence<=.1)return false;
@@ -67,9 +73,9 @@ self.onmessage=async({data})=>{
       const prediction=[];
       for(const [index,, scientific,name,category] of labels){
         if(category!=='Aves'||!name)continue;
-        const confidence=y[+index], gi=geoIndex?.get(scientific);
+        const confidence=y[+index], gi=geoSlot(scientific,name);
         const geoscore=geo?(gi!==undefined?geo[gi]:null):1;
-        if(allowedBird(scientific,confidence,geoscore,data.includeChickens))prediction.push({name:appNames[scientific]||name,confidence,geoscore});
+        if(allowedBird(scientific,confidence,geoscore,data.includeChickens))prediction.push({name:appNames[scientific]||name,scientific,confidence,geoscore});
       }
       prediction.sort((a,b)=>b.confidence-a.confidence);
       out.predictions.dispose();input.dispose();
