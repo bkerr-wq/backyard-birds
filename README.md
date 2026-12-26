@@ -38,4 +38,9 @@ Birdex keeps the scene collection and adds **All sightings** (one row per confir
 - History recorded under a generic drawing moves to the new drawing.
 - The location filter now recognises birds whose scientific name has changed since the area model was made.
 
+### v1.8.0
+- The catalogue grows from 110 to 200 drawn birds, chosen mostly from those most recorded around Perth, Darwin, Cairns, Alice Springs and Hobart in the Atlas of Living Australia.
+- 25 new silhouettes, including emu, cassowary, crane, goose, grebe, stilt, avocet, barn owl, budgerigar and cockatiel.
+- 22 catalogued birds are missing from the area model, so with location on they still need a BirdNET score of at least 90%.
+
 To add a bird: draw or reuse a 12 × 11 grid in `SPR`, add an entry to `SP` using its familiar name, add its scientific name to `SCI`, and add the BirdNET name to `AKA` if it differs. `catalogue.test.cjs` checks each of these.
