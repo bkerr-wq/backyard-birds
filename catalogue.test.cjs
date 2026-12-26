@@ -11,7 +11,7 @@ function load(saved={},scene='bush'){
 }
 test('every catalogued bird is reachable from its BirdNET label',()=>{
   const {SP,findSp}=load(),app={'Ninox boobook':'Southern Boobook','Thalasseus bergii':'Crested Tern','Chenonetta jubata':'Australian Wood Duck'};
-  assert.equal(new Set(SP.map(s=>s.id)).size,110);
+  assert.equal(new Set(SP.map(s=>s.id)).size,200);
   for(const sp of SP){
     const row=labels.find(r=>r[2]===sp.sci)||(sp.id==='boobook'&&['','','Ninox boobook','Southern Boobook'])||(sp.id==='tern'&&['','','Thalasseus bergii','Crested Tern']);
     assert.ok(row,sp.name+' '+sp.sci);
