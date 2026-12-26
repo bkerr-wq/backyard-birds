@@ -29,3 +29,13 @@ To move your manually marked sightings into the family trip map, open **? → Ho
 
 ### v1.5.0
 Birdex keeps the scene collection and adds **All sightings** (one row per confirmed species) and **By place** (saved sighting dates and named stops). Mark a bird with **We spotted one!** and type an optional place. Old sightings without a location remain visible. Everything stays on this device; the trip export remains unchanged.
+
+### v1.7.0
+- The catalogue grows from 57 to 110 drawn birds. The additions are among the birds most recorded within 25 km of Melbourne, Sydney and Brisbane in the Atlas of Living Australia, plus the chicken.
+- The new **All** tab in the Birdex shows the whole catalogue, with birds you have heard or spotted first. Tap any bird to see it larger, play its call, or mark one you saw but did not hear.
+- Heard birds no longer disappear from the Birdex when the app is closed. Birds that vanished earlier come back.
+- The other tabs are now Nearby, Scene, Spotted (was All sightings) and Places (was By place).
+- History recorded under a generic drawing moves to the new drawing.
+- The location filter now recognises birds whose scientific name has changed since the area model was made.
+
+To add a bird: draw or reuse a 12 × 11 grid in `SPR`, add an entry to `SP` using its familiar name, add its scientific name to `SCI`, and add the BirdNET name to `AKA` if it differs. `catalogue.test.cjs` checks each of these.
