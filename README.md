@@ -55,4 +55,9 @@ Birdex keeps the scene collection and adds **All sightings** (one row per confir
 - While the app is not listening, up to 9 local birds visit the scene. They are never saved as heard. While listening, only birds the app hears will land.
 - The area sent to the Atlas is rounded to 0.02 degrees (about 2 km; it was about 11 km), so the app asks for permission again. The last list is kept for offline use.
 
+### v1.9.2
+- **See a photo** on a bird card opens up to eight photos in a window inside the app, with the photographer's credit and licence. They come from research-grade iNaturalist observations under CC0, CC BY, CC BY-SA, CC BY-NC or CC BY-NC-SA. Only the bird's name is sent, and only when the button is tapped.
+- The Spotted tab is gone. **All** now starts with spotted birds, then heard birds, then birds still to find.
+- **Places** shows pictures instead of a list, and each card lists every place and date the bird was spotted.
+
 To add a bird: draw or reuse a 12 × 11 grid in `SPR`, add an entry to `SP` using its familiar name, add its scientific name to `SCI`, and add the BirdNET name to `AKA` if it differs. `catalogue.test.cjs` checks each of these.
