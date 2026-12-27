@@ -15,3 +15,16 @@ test('first model fetch awaits cache write and later model hits do not fetch aga
  handle({request:input,respondWith:p=>pending=p,waitUntil(){throw Error('unexpected network refresh')}});
  assert.equal(await pending,response);assert.equal(numFetch,1);
 });
+
+test('a new page is stored only after the scripts it needs',async()=>{
+ for(const scriptOK of [true,false]){
+  let handle;const saved=[],kept=[];
+  const page={ok:true,clone(){return this},text:async()=>'<script src="maps-v2.js"></script>'};
+  vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{URL,location:{origin:'https://example.test'},self:{addEventListener(type,fn){if(type==='fetch')handle=fn}},
+   caches:{open:async()=>({match:async()=>undefined,put:async k=>{saved.push(typeof k==='string'?k:k.url)}})},
+   fetch:async u=>typeof u==='string'?{ok:scriptOK}:page});
+  let pending;handle({request:{url:'https://example.test/app/',method:'GET',mode:'navigate',headers:{has:()=>false}},respondWith:p=>pending=p,waitUntil:p=>kept.push(p)});
+  assert.equal(await pending,page);await Promise.all(kept);
+  assert.deepEqual(saved,scriptOK?['https://example.test/app/maps-v2.js','https://example.test/app/']:[]);
+ }
+});
