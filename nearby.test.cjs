@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const near=require('./nearby-v191.js');
+const near=require('./nearby-v193.js');
 const page=fs.readFileSync('index.html','utf8');
 const {SP}=vm.runInNewContext(page.slice(page.indexOf('const SPR='),page.indexOf('// ---------- state'))+';({SP})');
 const find=near.matcher(SP);
@@ -25,7 +25,7 @@ test('Atlas names find the right bird where the two sources disagree',()=>{
     ['Lophochroa leadbeateri',"Major Mitchell's Cockatoo",'Pink Cockatoo'],['Eudynamys orientalis','Eastern Koel','Eastern Koel'],['Stomiopera flava','Yellow Honeyeater','Yellow Honeyeater'],['Coracina novaehollandiae','Black-faced Cuckoo-shrike','Black-faced Cuckooshrike'],
     ['Nesoptilotis flavicollis','Yellow-throated Honeyeater','Yellow-throated Honeyeater'],['Rhipidura dryas','Arafura Fantail','Arafura Fantail'],['Ducula spilorrhoa','Torresian Imperial-pigeon','Torresian Imperial-Pigeon'],['Phylidonyris pyrrhopterus','Crescent Honeyeater','Crescent Honeyeater'],
     ['Neochmia ruficauda','Star Finch','Star Finch'],['Lathamus discolor','Swift Parrot','Swift Parrot'],['Cacatua galerita','Sulphur-crested Cockatoo','Sulphur-crested Cockatoo'],['Zanda latirostris','Short-billed Black-cockatoo','Carnaby’s Black-Cockatoo'],['Ninox boobook','Southern Boobook','Southern Boobook'],['Gallus gallus','Domestic Chicken','Chicken'],
-    ['Tachybaptus novaehollandiae','Australasian Grebe','Australasian Grebe'],['Egretta novaehollandiae','White-faced Heron','White-faced Heron'],['Falco subniger','Black Falcon',undefined],['Apus pacificus','Fork-tailed Swift',undefined],['Psittacula krameri','Ring-necked Parakeet',undefined],['Stercorarius parasiticus','Arctic Skua',undefined]])
+    ['Tachybaptus novaehollandiae','Australasian Grebe','Australasian Grebe'],['Egretta novaehollandiae','White-faced Heron','White-faced Heron'],['Falco subniger','Black Falcon','Black Falcon'],['Apus pacificus','Fork-tailed Swift','Fork-tailed Swift'],['Psittacula krameri','Ring-necked Parakeet',undefined],['Stercorarius parasiticus','Arctic Skua','Parasitic Jaeger'],['Corvus splendens','House Crow',undefined]])
     assert.equal(find({scientific:sci,name})?.name,want,name);
 });
 test('scenes keep migrants but leave out strays and escaped pets',()=>{
@@ -37,4 +37,26 @@ test('every catalogued bird belongs to at least one scene',()=>{for(const s of S
 test('visiting birds are never logged as heard',()=>{
   const visit=page.slice(page.indexOf('function visit(dt)'),page.indexOf('function update(dt)'));
   assert.match(visit,/if\(live\|\|starting/);assert.doesNotMatch(visit,/record\(|store\./);
+});
+
+test('seasons come from three months of records against the year',()=>{
+  assert.deepEqual(near.seasonMonths(12),['11','12','01']);assert.deepEqual(near.seasonMonths(1),['12','01','02']);
+  assert.equal(new URL(near.atlasURL(near.areaCell(-37.78,144.98),12)).searchParams.get('fq'),'month:(11 OR 12 OR 01)');
+  assert.equal(new URL(near.atlasURL(near.areaCell(-37.78,144.98))).searchParams.get('fq'),null);
+  const s=near.seasons(new Map([['koel',500],['swiftparrot',900],['rare',5],['magpie',1000]]),new Map([['koel',420],['swiftparrot',10],['magpie',240]]));
+  assert.equal(s.get('koel'),'here');assert.equal(s.get('swiftparrot'),'away');assert.equal(s.get('magpie'),'here');assert.ok(!s.has('rare'));
+  assert.equal(near.seasons(new Map([['koel',500]]),new Map()).size,0);
+});
+test('migrants say whether they are arriving, here, leaving or away, and local records win',()=>{
+  const phase=(k,m,l)=>near.migration(k,m,l).phase;
+  assert.deepEqual([9,12,4,6].map(m=>phase('N',m)),['arriving','here','leaving','away']);
+  assert.deepEqual([4,6,10,12].map(m=>phase('T',m)),['arriving','here','leaving','away']);
+  assert.equal(phase('S',6,'here'),'here');assert.equal(phase('S',12,'away'),'away');assert.equal(near.migration(undefined,1),null);
+  const kinds=SP.filter(s=>s.mig);assert.equal(kinds.length,80);for(const s of kinds)assert.ok(near.ROUTES[s.mig],s.name);
+  assert.equal(SP.find(s=>s.id==='koel').mig,'S');assert.equal(SP.find(s=>s.id==='swiftparrot').mig,'T');assert.equal(SP.find(s=>s.id==='magpie').mig,undefined);
+});
+test('birds missing from the area model pass at the normal score only when recorded nearby',()=>{
+  const w=fs.readFileSync('birdnet3-v16.js','utf8'),f=vm.runInNewContext(w.slice(w.indexOf('function allowedBird('),w.indexOf('self.onmessage='))+';allowedBird');
+  assert.equal(f('Aquila audax',.6,null,false,new Set(['Aquila audax'])),true);assert.equal(f('Aquila audax',.6,null,false,new Set()),false);
+  assert.equal(f('Aquila audax',.6,null,false),false);assert.equal(f('Aquila audax',.95,null,false),true);assert.equal(f('Aquila audax',.6,.01,false,new Set(['Aquila audax'])),false);
 });

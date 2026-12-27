@@ -48,8 +48,10 @@ async function locationScores(latitude,longitude){
 const plain=s=>String(s||'').toLowerCase().replace(/gray/g,'grey').replace(/[^a-z]/g,'');
 function geoSlot(scientific,name){return geoIndex?.get(scientific)??geoNames?.get(plain(name))}
 // Keep the wild-bird region test unchanged, with a narrow opt-in for chickens.
-function allowedBird(scientific,confidence,geoscore,includeChickens){
+function allowedBird(scientific,confidence,geoscore,includeChickens,local){
   if(!Number.isFinite(confidence)||confidence<=.1)return false;
+  // No entry in the area model, but the Atlas has it nearby: treat it like any other likely bird.
+  if(geoscore===null&&local?.has(scientific))return true;
   return (includeChickens===true&&scientific==='Gallus gallus'&&confidence>=.90)
     ||(geoscore===null?confidence>=.90:geoscore>.1);
 }
@@ -70,12 +72,12 @@ self.onmessage=async({data})=>{
       const input=new ort.Tensor('float32',pcm,[1,96000]);
       const out=await acoustic.run({input},['predictions']);
       const y=out.predictions.data;
-      const prediction=[];
+      const prediction=[],local=new Set(data.local||[]);
       for(const [index,, scientific,name,category] of labels){
         if(category!=='Aves'||!name)continue;
         const confidence=y[+index], gi=geoSlot(scientific,name);
         const geoscore=geo?(gi!==undefined?geo[gi]:null):1;
-        if(allowedBird(scientific,confidence,geoscore,data.includeChickens))prediction.push({name:appNames[scientific]||name,scientific,confidence,geoscore});
+        if(allowedBird(scientific,confidence,geoscore,data.includeChickens,local))prediction.push({name:appNames[scientific]||name,scientific,confidence,geoscore});
       }
       prediction.sort((a,b)=>b.confidence-a.confidence);
       out.predictions.dispose();input.dispose();
