@@ -68,4 +68,10 @@ Birdex keeps the scene collection and adds **All sightings** (one row per confir
 - **Harder-to-hear birds:** birds missing from the area model needed a 90% score. They now pass at the normal score if the Atlas records them nearby.
 - Bird cards link to the Atlas species page, which lists First Nations language names, with language and source, where communities have shared them there. The app does not copy those names.
 
+### v1.9.4
+- The app opens on a pixel map of Australia, with the season, the way into each scene and up to six migrants of the season. **MAP** brings it back. The coastline is Natural Earth (public domain). No internal borders are drawn.
+- **Map through the seasons** on each bird card shows Atlas of Living Australia records in one-degree squares for summer, autumn, winter and spring, on one shared colour scale.
+- **First Nations names** on each bird card opens names with their language and source. They are looked up live in the Atlas when tapped and never saved, so changes made by communities there carry through. Only names the Atlas marks as traditional knowledge, with an identified language, are shown.
+- Language names and codes come from AIATSIS Austlang (CC BY 4.0). The AIATSIS map of Indigenous Australia is not used here, as it needs a licence.
+
 To add a bird: draw or reuse a 12 × 11 grid in `SPR`, add an entry to `SP` using its familiar name, add its scientific name to `SCI`, and add the BirdNET name to `AKA` if it differs. `catalogue.test.cjs` checks each of these.

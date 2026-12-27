@@ -13,7 +13,19 @@ self.addEventListener('fetch',e=>{
   })).catch(()=>({cache:null,hit:null}));
   async function network(cache){
     const r=await fetch(e.request);
-    if(cache&&r.ok)try{await cache.put(e.request,r.clone())}catch(_){}
+    if(cache&&r.ok)try{
+      // A new page may need new scripts. Store those first, so the page never waits offline without them.
+      if(e.request.mode==='navigate'){
+        const page=await r.clone().text();
+        for(const [,src] of page.matchAll(/<script src="([^"]+)"/g)){
+          const url=new URL(src,e.request.url).href;
+          if(await cache.match(url,{ignoreSearch:true}))continue;
+          const file=await fetch(url);if(!file.ok)throw new Error('Script missing');
+          await cache.put(url,file);
+        }
+      }
+      await cache.put(e.request,r.clone());
+    }catch(_){}
     return r;
   }
   e.respondWith(ready.then(({cache,hit})=>hit||network(cache)));
