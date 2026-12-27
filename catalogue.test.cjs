@@ -11,8 +11,9 @@ function load(saved={},scene='bush'){
 }
 test('every catalogued bird is reachable from its BirdNET label',()=>{
   const {SP,findSp}=load(),app={'Ninox boobook':'Southern Boobook','Thalasseus bergii':'Crested Tern','Chenonetta jubata':'Australian Wood Duck'};
-  assert.equal(new Set(SP.map(s=>s.id)).size,544);
+  assert.equal(new Set(SP.map(s=>s.id)).size,655);
   for(const sp of SP){
+    if(sp.mute){assert.ok(!labels.some(r=>r[2]===sp.sci),sp.name+' can be heard');continue}
     const row=labels.find(r=>r[2]===sp.sci)||(sp.id==='boobook'&&['','','Ninox boobook','Southern Boobook'])||(sp.id==='tern'&&['','','Thalasseus bergii','Crested Tern']);
     assert.ok(row,sp.name+' '+sp.sci);
     assert.equal(findSp(app[row[2]]||row[3])?.id,sp.id,sp.name);
@@ -20,19 +21,19 @@ test('every catalogued bird is reachable from its BirdNET label',()=>{
 });
 test('a heard bird stays in the Birdex after the app is closed',()=>{
   const first=load();
-  const extra=first.addExtra('Hooded Robin','Melanodryas cucullata'),camp=first.findSp('Bell Miner');
+  const extra=first.addExtra('Pacific Swallow','Hirundo javanica'),camp=first.findSp('Bell Miner');
   first.record(extra,new Date('2026-12-27T08:00:00'),80,true,null);
   first.record(camp,new Date('2026-12-27T08:01:00'),80,true,null);
   const next=load(first.saved());
-  for(const name of ['Hooded Robin','Bell Miner']){
+  for(const name of ['Pacific Swallow','Bell Miner']){
     const sp=next.findSp(name);assert.ok(sp,name);
     assert.equal(next.inScene(sp,'bush',next.store),true,name);
     assert.equal(next.inScene(sp,'beach',next.store),false,name);
   }
 });
 test('birds that vanished before this version come back',()=>{
-  const app=load({seen:{bell:'7:00AM 20/12/2026',x_hoodedrobin:'7:05AM 20/12/2026'},extra:{x_hoodedrobin:{name:'Hooded Robin'}}});
-  for(const name of ['Bell Miner','Hooded Robin'])assert.equal(app.inScene(app.findSp(name),'yard',app.store),true,name);
+  const app=load({seen:{bell:'7:00AM 20/12/2026',x_pacificswallow:'7:05AM 20/12/2026'},extra:{x_pacificswallow:{name:'Pacific Swallow'}}});
+  for(const name of ['Bell Miner','Pacific Swallow'])assert.equal(app.inScene(app.findSp(name),'yard',app.store),true,name);
   assert.equal(app.inScene(app.findSp('Common Bronzewing'),'yard',app.store),false);
 });
 test('history moves across when a generic bird gets its own drawing',()=>{

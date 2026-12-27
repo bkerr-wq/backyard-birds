@@ -60,4 +60,12 @@ Birdex keeps the scene collection and adds **All sightings** (one row per confir
 - The Spotted tab is gone. **All** now starts with spotted birds, then heard birds, then birds still to find.
 - **Places** shows pictures instead of a list, and each card lists every place and date the bird was spotted.
 
+### v1.9.3
+- The catalogue grows from 544 to 655 drawn birds. 28 of them are not in the BirdNET model (`mute:true`). They are listed at the end of All under **Can't be heard in the app** and can be marked by eye.
+- **Seasons:** Nearby also asks the Atlas for records from this month and the months either side. Birds with under 6% of their yearly records in that window do not visit the scene. Everything is still listed.
+- **Migrants:** 80 birds carry a migration type (`MIGRANTS`). Cards and labels show arriving, here, leaving or away. Timings are a general guide and local Atlas records override them.
+- **Save for offline** (in Nearby) keeps one photo and one call for each of the top 50 local birds, at about one iNaturalist request a second.
+- **Harder-to-hear birds:** birds missing from the area model needed a 90% score. They now pass at the normal score if the Atlas records them nearby.
+- Bird cards link to the Atlas species page, which lists First Nations language names, with language and source, where communities have shared them there. The app does not copy those names.
+
 To add a bird: draw or reuse a 12 × 11 grid in `SPR`, add an entry to `SP` using its familiar name, add its scientific name to `SCI`, and add the BirdNET name to `AKA` if it differs. `catalogue.test.cjs` checks each of these.
