@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const maps=require('./maps-v195.js'),page=fs.readFileSync('index.html','utf8');
+const maps=require('./maps-v196.js'),page=fs.readFileSync('index.html','utf8');
 test('the map puts cities on land and open sea off it',()=>{
   const on=(lat,lon)=>maps.land(...maps.place(lat,lon).map(Math.floor));
   for(const [name,lat,lon] of [['Alice Springs',-23.7,133.9],['Ballarat',-37.56,143.86],['Kalgoorlie',-30.75,121.47],['Longreach',-23.44,144.25],['Hobart inland',-42.3,146.8],['Katherine',-14.46,132.26]])assert.ok(on(lat,lon),name);
@@ -34,4 +34,7 @@ test('tapping finds the nearest points and search finds languages without one',(
   const [g]=maps.findLanguages('gumatj');assert.equal(g.name,'Gumatj');assert.equal(g.spot,null);
   assert.ok(maps.findLanguages('nyoongar')[0].spot);assert.deepEqual(maps.findLanguages('x'),[]);assert.deepEqual(maps.findLanguages('qqqq'),[]);
   assert.match(page,/are not boundaries/);assert.match(page,/doesn’t tell you whose Country/);
+});
+test('the opening map starts clean, with languages as a remembered option',()=>{
+  assert.match(page,/if\(dots\)BirdMaps\.drawLanguages/);assert.match(page,/localWrite\(langOpt,localRead\(langOpt\)!==true\)/);assert.match(page,/id="landLang" aria-pressed="false"/);
 });
