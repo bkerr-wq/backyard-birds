@@ -19,3 +19,9 @@ test('spotted pictures carry the latest place and how many more',()=>{
   const got=f([{id:'a',place:'Nattai',date:'2026-12-20'},{id:'a',place:'Bellingen',date:'2026-12-22'},{id:'a',place:'bellingen',date:'2026-12-23'},{id:'b',place:'',date:'2026-12-20'}]);
   assert.equal(got.get('a'),'bellingen +1');assert.equal(got.has('b'),false);
 });
+test('the page may only contact the services it uses',()=>{
+  const page=require('node:fs').readFileSync('index.html','utf8'),policy=page.match(/Content-Security-Policy" content="([^"]+)"/)[1];
+  assert.match(policy,/^default-src 'none';/);assert.doesNotMatch(policy,/ \*[ ;]|https:[ ;]|unsafe-eval/);
+  for(const host of ['static.inaturalist.org','inaturalist-open-data.s3.amazonaws.com','inaturalist-open-data.s3.us-west-2.amazonaws.com'])
+    for(const kind of ['img-src','media-src','connect-src'])assert.ok(policy.split('; ').find(p=>p.startsWith(kind)).includes('https://'+host),kind+' '+host);
+});
