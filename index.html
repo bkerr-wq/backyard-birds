@@ -63,7 +63,8 @@ body.live .badge{background:#ff5a4a;color:#fff}
 .dex-switch{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 4px}.dex-switch button{min-height:44px;flex:1;font:inherit;font-size:8px;color:inherit;background:#e9e0c8;border:2px solid var(--ink);padding:4px}.dex-switch button[aria-pressed=true]{background:var(--gold)}
 #dexNearby .stat{font-size:9px;line-height:1.65}#dexNearby p{font-size:9px;line-height:1.8}#dexNearby button,#log button{min-height:44px;font:inherit;cursor:pointer}#log button{text-align:left}#dexTotal{padding:4px 12px;font-size:8px}#dexSightings h3{font-size:10px;margin:14px 0 6px}#dexSightings .stat{font-size:9px;line-height:1.6}#spotPlace{width:100%;min-height:44px;padding:6px;font:16px system-ui;user-select:auto;-webkit-user-select:auto}
 .cell.no{background:#cfc6ad;color:#7d745e}
-.cell{color:var(--ink)}button.cell{font-family:inherit;font-size:7px;width:100%;min-width:0;overflow-wrap:break-word}#dexFind{margin:6px 12px 4px;min-height:44px;padding:6px 8px;font:16px system-ui;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:0;user-select:auto;-webkit-user-select:auto;touch-action:auto}#dexFind[hidden]{display:none}#dexNote{margin:0;padding:2px 12px 6px;font-size:8px;line-height:1.7}#nearGrid{margin-top:10px}#nearGrid small{display:block;font-size:6px;margin-top:3px}#dexNearby .near-btns{display:flex;gap:8px}#dexNearby .near-btns button{flex:1;background:#e9e0c8;color:var(--ink);border:2px solid var(--ink);font-size:8px}button.cell.no{color:#443d2e}.panel .sci{font:italic 12px system-ui;margin:-6px 0 8px}#dexGrid .group{grid-column:1/-1;font-size:9px;font-weight:normal;margin:8px 0 0}#dexNearby .stat button{min-height:44px;font:inherit;text-align:left;background:#e9e0c8;border:2px solid var(--ink);color:var(--ink)}
+.cell{color:var(--ink)}button.cell{font-family:inherit;font-size:7px;width:100%;min-width:0;overflow-wrap:break-word}#dexFind{margin:6px 12px 4px;min-height:44px;padding:6px 8px;font:16px system-ui;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:0;user-select:auto;-webkit-user-select:auto;touch-action:auto}#dexFind[hidden]{display:none}#dexNote{margin:0;padding:2px 12px 6px;font-size:8px;line-height:1.7}#nearGrid{margin-top:10px}#dexSightings .grid{margin-bottom:6px}.cell small{overflow-wrap:anywhere;display:block;font-size:6px;margin-top:3px}#dexNearby .near-btns{display:flex;gap:8px}#dexNearby .near-btns button{flex:1;background:#e9e0c8;color:var(--ink);border:2px solid var(--ink);font-size:8px}button.cell.no{color:#443d2e}.panel .sci{font:italic 12px system-ui;margin:-6px 0 8px}#dexGrid .group{grid-column:1/-1;font-size:9px;font-weight:normal;margin:8px 0 0}#dexNearby .stat button{min-height:44px;font:inherit;text-align:left;background:#e9e0c8;border:2px solid var(--ink);color:var(--ink)}
+.photo-link{margin:0 0 12px}#spotList .stat{padding-left:10px;border-top-style:dotted}#mPhoto header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}#mPhoto h2{margin:0;min-width:0}#mPhoto .x{float:none;min-width:44px;min-height:44px;font:inherit;background:#e9e0c8;color:var(--ink);border:2px solid var(--ink);flex-shrink:0}#photoFrame{min-height:200px;display:flex;align-items:center;justify-content:center;background:#d9cfb4;border:3px solid var(--ink)}#photoFrame p{margin:0;padding:12px;text-align:center}#photoImg{display:block;width:100%;max-height:56vh;object-fit:contain}#photoImg[hidden],#photoNav[hidden]{display:none}#photoNav{display:flex;align-items:center;gap:8px;margin-top:10px}#photoNav button{min-height:44px;flex:1;font:inherit;font-size:8px;background:#e9e0c8;color:var(--ink);border:2px solid var(--ink);cursor:pointer}#photoCredit{margin:10px 0 0;font-size:8px;overflow-wrap:anywhere}#photoCredit a{color:inherit}
 .cell .star{color:#b8302a}
 .links{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .links a,.links button{display:block;text-align:center;font:inherit;font-size:8px;color:var(--ink);background:#e9e0c8;border:3px solid var(--ink);padding:12px 6px;text-decoration:none;box-shadow:3px 3px 0 rgba(0,0,0,.35);cursor:pointer}
@@ -100,18 +101,19 @@ input[type=range]{width:100%}
 <div class="modal" id="mPlace"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="placeTitle"><button type="button" class="x" data-close>Close</button><h2 id="placeTitle">CURRENT PLACE</h2><p>Set the name for this stop. It labels new confirmed sightings until you change it. Leave blank to clear it.</p><form id="placeForm"><label for="placeInput">Place name</label><input type="text" id="placeInput" maxlength="64" placeholder="e.g. Bellingen"><div class="links"><button type="submit">Save place</button></div></form></div></div>
 
 <div class="modal" id="mCard"><div class="panel" id="card"></div></div>
-<div class="modal" id="mDex"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dexTitle"><header class="dex-head"><h2 id="dexTitle">BIRDEX</h2><button type="button" class="x" data-close>Close</button></header><div class="dex-switch" aria-label="Birdex view"><button type="button" data-dex="birds" aria-pressed="true">All</button><button type="button" data-dex="nearby" aria-pressed="false">Nearby</button><button type="button" data-dex="scene" aria-pressed="false">Scene</button><button type="button" data-dex="all" aria-pressed="false">Spotted</button><button type="button" data-dex="place" aria-pressed="false">Places</button></div><input type="search" id="dexFind" aria-label="Find a bird" placeholder="Find a bird" autocomplete="off" autocorrect="off" spellcheck="false"><div id="dexTotal" aria-live="polite"></div><p id="dexNote" hidden></p><div class="panel-scroll" id="dexScroll"><div class="grid" id="dexGrid"></div><div id="dexSightings" hidden></div><div id="dexNearby" hidden></div></div></div></div>
+<div class="modal" id="mPhoto"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="photoTitle"><header><h2 id="photoTitle"></h2><button type="button" class="x" data-close>Close</button></header><div id="photoFrame"><img id="photoImg" alt="" referrerpolicy="no-referrer" hidden><p id="photoStatus" role="status"></p></div><div class="near-btns" id="photoNav" hidden><button type="button" id="photoPrev">Back</button><span id="photoCount"></span><button type="button" id="photoNext">Next</button></div><p id="photoCredit"></p></div></div>
+<div class="modal" id="mDex"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dexTitle"><header class="dex-head"><h2 id="dexTitle">BIRDEX</h2><button type="button" class="x" data-close>Close</button></header><div class="dex-switch" aria-label="Birdex view"><button type="button" data-dex="birds" aria-pressed="true">All</button><button type="button" data-dex="nearby" aria-pressed="false">Nearby</button><button type="button" data-dex="scene" aria-pressed="false">Scene</button><button type="button" data-dex="place" aria-pressed="false">Places</button></div><input type="search" id="dexFind" aria-label="Find a bird" placeholder="Find a bird" autocomplete="off" autocorrect="off" spellcheck="false"><div id="dexTotal" aria-live="polite"></div><p id="dexNote" hidden></p><div class="panel-scroll" id="dexScroll"><div class="grid" id="dexGrid"></div><div id="dexSightings" hidden></div><div id="dexNearby" hidden></div></div></div></div>
 <div class="modal" id="mLog"><div class="panel"><span class="x" data-close>X</span><h2>HEARD TODAY</h2><div id="log"></div>
 <p style="margin-top:12px">Minimum BirdNET score: <span id="thrN">50</span>%</p><input type="range" id="thr" min="20" max="90" step="5" value="50"></div></div>
 <div class="modal" id="mHelp"><div class="panel"><span class="x" data-close>X</span><h2>HOW IT WORKS</h2>
 <!-- Bump this build label and summary whenever the app changes. -->
-<p class="build-info"><strong>v1.9.1</strong> · <time datetime="2026-12-27">27 Dec 2026</time><br>Nearby now shows the 50 birds most recorded within 10 km, and the scenes fill with birds from your area.</p>
+<p class="build-info"><strong>v1.9.2</strong> · <time datetime="2026-12-27">27 Dec 2026</time><br>Tap See a photo on any bird card. Spotted birds now show as pictures at the top of All, and in Places.</p>
 <p><label><input id="includeChickens" type="checkbox"> Include chickens</label><br>Checks for a strong chicken match even if the area filter considers it unlikely. BirdNET calls it Red Junglefowl.</p>
 <p>Tap LISTEN. The phone asks to use the microphone and your location. The microphone is required; location is optional.</p>
 <p>The first time, it downloads the BirdNET bird-sound model (about 95 MB the first time; use Wi-Fi) while you have signal. Before going offline, wait until it says LISTENING, then check it again in airplane mode.</p>
 <p>LIVE: every few seconds it listens to the last 3 seconds of sound. When BirdNET is sure enough, that bird lands with its real name, time and how sure it is. With permission, your phone location helps rank likely species and is saved to this device with each detection. It is not the bird’s position.</p>
 <p>Tap the message box to see every bird heard today and change how sure it must be.</p>
-<p>Open BIRDEX, then All, to look through or search the catalogue or mark a bird you saw but didn’t hear. On a bird's card: PLAY CALL, ATLAS OF LIVING AUSTRALIA, and WE SPOTTED ONE! for a real sighting (a red star in the Birdex). Prefer headphones outdoors. Bird matches pause during playback so the app doesn’t hear its own speaker. Magpie and kookaburra calls work offline once this build is loaded; other calls need a connection.</p>
+<p>Open BIRDEX, then All, to look through or search the catalogue or mark a bird you saw but didn’t hear. On a bird's card: SEE A PHOTO, PLAY CALL, ATLAS OF LIVING AUSTRALIA, and WE SPOTTED ONE! for a real sighting (a red star in the Birdex). Prefer headphones outdoors. Bird matches pause during playback so the app doesn’t hear its own speaker. Magpie and kookaburra calls work offline once this build is loaded; other calls and all photos need a connection.</p>
 <p>Tap the place under the clock when you reach a new stop. Bush, Beach and Backyard change the scene, not your place.</p>
 <p>With Nearby on, local birds visit the scene while you aren’t listening. They come from Atlas records and are never saved as heard. Tap LISTEN and only birds the app really hears will land.</p>
 <p>Keep the phone still, screen on, mic facing the trees. Wind and talking make it harder.</p>
@@ -1403,14 +1405,80 @@ function makeCallPlayer(sp){
     unavailable('No verified playable recording found for this bird.');
   })().catch(()=>unavailable('Couldn’t reach the recording library.')).finally(()=>clearTimeout(timer));
 }
+// Photos load only when asked for. Only the bird's name is sent.
+const PHOTO_LICENSES={'cc0':'https://creativecommons.org/publicdomain/zero/1.0/','cc-by':'https://creativecommons.org/licenses/by/4.0/','cc-by-sa':'https://creativecommons.org/licenses/by-sa/4.0/','cc-by-nc':'https://creativecommons.org/licenses/by-nc/4.0/','cc-by-nc-sa':'https://creativecommons.org/licenses/by-nc-sa/4.0/'};
+function pickPhotos(rows,name,sci,max=8){
+  const out=[],used=new Set();
+  if(!Array.isArray(rows))return out;
+  for(const row of rows){
+    const latin=String(row?.taxon?.name||'').split(' ').slice(0,2).join(' ');
+    if(row?.quality_grade!=='research'||!Number.isSafeInteger(row.id)||!((sci&&callName(latin)===callName(sci))||callName(row.taxon?.preferred_common_name)===callName(name)))continue;
+    // One photo from each observation gives more variety.
+    for(const ph of row.photos||[]){
+      if(!Object.hasOwn(PHOTO_LICENSES,ph?.license_code)||typeof ph.attribution!=='string'||!ph.attribution.trim()||used.has(ph.id))continue;
+      try{
+        const u=new URL(ph.url);
+        if(u.protocol!=='https:'||u.username||u.password||u.port||!['static.inaturalist.org','inaturalist-open-data.s3.amazonaws.com','inaturalist-open-data.s3.us-west-2.amazonaws.com'].includes(u.hostname))continue;
+        u.pathname=u.pathname.replace(/\/square(\.\w+)$/,'/large$1');
+        used.add(ph.id);out.push({src:u.href,url:'https://www.inaturalist.org/observations/'+row.id,credit:ph.attribution,license:ph.license_code});break;
+      }catch(_){}
+    }
+    if(out.length===max)break;
+  }
+  return out;
+}
+let closePhotos=()=>{};
+function openPhotos(sp){
+  closePhotos();
+  const img=$('photoImg'),status=$('photoStatus'),query=new AbortController();
+  let closed=false,shots=[],at=0;
+  const say=t=>{status.textContent=t;status.hidden=!t};
+  const show=()=>{
+    const shot=shots[at];
+    img.hidden=true;say('Loading photo…');img.alt='Photo of '+sp.name;img.src=shot.src;
+    $('photoNav').hidden=shots.length<2;$('photoCount').textContent=(at+1)+'/'+shots.length;
+    const link=(text,href)=>{const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=text;return a};
+    $('photoCredit').replaceChildren(link(shot.credit,shot.url),' · ',link(shot.license.toUpperCase(),PHOTO_LICENSES[shot.license]),' · iNaturalist');
+  };
+  const step=n=>{at=(at+n+shots.length)%shots.length;show()};
+  img.onload=()=>{if(!closed){img.hidden=false;say('')}};
+  img.onerror=()=>{if(!closed&&shots.length){img.hidden=true;say('Couldn’t load this photo. Try the next one, or try again with a better signal.')}};
+  $('photoPrev').onclick=()=>step(-1);$('photoNext').onclick=()=>step(1);
+  $('photoTitle').textContent=sp.name.toUpperCase();$('photoCredit').replaceChildren();$('photoNav').hidden=true;
+  img.hidden=true;img.removeAttribute('src');
+  closePhotos=()=>{closed=true;query.abort();img.onload=img.onerror=null;img.hidden=true;img.removeAttribute('src');closePhotos=()=>{}};
+  $('mPhoto').classList.add('show');
+  if(navigator.onLine===false){say('Photos need a connection.');return}
+  say('Finding photos…');
+  const timer=setTimeout(()=>query.abort(),15000);
+  (async()=>{
+    for(const name of [sp.sci,sp.name]){
+      if(!name)continue;
+      const params=new URLSearchParams({taxon_name:name,quality_grade:'research',photos:'true',photo_license:Object.keys(PHOTO_LICENSES).join(','),order_by:'votes',per_page:'20',locale:'en'});
+      const res=await fetch('https://api.inaturalist.org/v1/observations?'+params,{signal:query.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!res.ok)throw new Error('Photo service unavailable');
+      const found=pickPhotos((await res.json()).results,sp.name,sp.sci);
+      if(closed)return;
+      if(found.length){shots=found;show();return}
+    }
+    say('No freely licensed photo found for this bird.');
+  })().catch(()=>{if(!closed)say('Couldn’t reach the photo library. Try again with a better signal.')}).finally(()=>clearTimeout(timer));
+}
 function openCard(sp){
   disposeCall();
   const last=store.last[sp.id]||{},cnt=store.day===dayKey(now())?store.counts[sp.id]||0:0;
   $('card').innerHTML=`<span class="x" data-close>X</span><h2>${esc(sp.name.toUpperCase())}</h2>${sp.sci?'<p class="sci">'+esc(sp.sci)+'</p>':''}`;
   const big=spriteCanvas(sp);big.className='big';$('card').appendChild(big);
-  $('card').insertAdjacentHTML('beforeend',`<div class="stat"><span>Heard today</span><span>${cnt}</span></div><div class="stat"><span>Last heard</span><span>${last.t||'-'}</span></div><div class="stat"><span>How sure</span><span>${last.c?last.c+'%'+(last.real?' (BirdNET)':' (demo)'):'-'}</span></div><div class="stat"><span>First ever</span><span>${store.seen[sp.id]||'-'}</span></div><div class="stat"><span>Shift</span><span>${sp.night?'Night':'Day'}</span></div>${sp.gen?'<div class="stat"><span>Picture</span><span>generic sprite</span></div>':''}<div class="stat"><span>Really spotted</span><span id="spotN">${esc(store.spot[sp.id]||'-')}</span></div><div class="links"><label for="spotPlace">Where did you see it? (optional)</label><input type="text" id="spotPlace" maxlength="64" placeholder="e.g. Bellingen" autocomplete="off"><button id="bSpot">WE SPOTTED ONE!</button><button type="button" id="bCall" disabled>Play call</button><audio id="callAudio" preload="none" hidden></audio><div class="call-note" id="callNote"></div><span id="callStatus" role="status"></span><a href="https://bie.ala.org.au/search?q=${encodeURIComponent(sp.name)}" target="_blank" rel="noopener">ATLAS OF LIVING AUSTRALIA</a></div>`);
+  $('card').insertAdjacentHTML('beforeend','<div class="links photo-link"><button type="button" id="bPhoto">See a photo</button></div>');
+  $('bPhoto').onclick=()=>openPhotos(sp);
+  $('card').insertAdjacentHTML('beforeend',`<div class="stat"><span>Heard today</span><span>${cnt}</span></div><div class="stat"><span>Last heard</span><span>${last.t||'-'}</span></div><div class="stat"><span>How sure</span><span>${last.c?last.c+'%'+(last.real?' (BirdNET)':' (demo)'):'-'}</span></div><div class="stat"><span>First ever</span><span>${store.seen[sp.id]||'-'}</span></div><div class="stat"><span>Shift</span><span>${sp.night?'Night':'Day'}</span></div>${sp.gen?'<div class="stat"><span>Picture</span><span>generic sprite</span></div>':''}<div class="stat"><span>Really spotted</span><span id="spotN">${esc(store.spot[sp.id]||'-')}</span></div><div id="spotList"></div><div class="links"><label for="spotPlace">Where did you see it? (optional)</label><input type="text" id="spotPlace" maxlength="64" placeholder="e.g. Bellingen" autocomplete="off"><button id="bSpot">WE SPOTTED ONE!</button><button type="button" id="bCall" disabled>Play call</button><audio id="callAudio" preload="none" hidden></audio><div class="call-note" id="callNote"></div><span id="callStatus" role="status"></span><a href="https://bie.ala.org.au/search?q=${encodeURIComponent(sp.name)}" target="_blank" rel="noopener">ATLAS OF LIVING AUSTRALIA</a></div>`);
+  const showSpots=()=>$('spotList').replaceChildren(...newest(sightingEntries(store).filter(x=>x.id===sp.id)).map(x=>{
+    const row=document.createElement('div');row.className='stat';
+    for(const t of [x.place||'Place not recorded',sayDate(x.date)]){const e=document.createElement('span');e.textContent=t;row.append(e)}
+    return row}));
+  showSpots();
   $('spotPlace').value=placeName(store.currentPlace);
-  $('bSpot').onclick=()=>{const d=now();recordSighting(store,sp.id,$('spotPlace').value,isoDay(dayKey(d)));store.spot[sp.id]=fmt(d)+' '+d.toLocaleDateString('en-AU');save();$('spotN').textContent=store.spot[sp.id];$('bSpot').classList.add('on');toast('LOGGED!')};
+  $('bSpot').onclick=()=>{const d=now();recordSighting(store,sp.id,$('spotPlace').value,isoDay(dayKey(d)));store.spot[sp.id]=fmt(d)+' '+d.toLocaleDateString('en-AU');save();$('spotN').textContent=store.spot[sp.id];showSpots();$('bSpot').classList.add('on');toast('LOGGED!')};
   $('mCard').classList.add('show');makeCallPlayer(sp);
 }
 // Small, cached thumbnails share one drawing surface instead of one canvas per card.
@@ -1433,6 +1501,7 @@ function dexThumb(sp,seen){
 function closeModal(modal){
   modal.classList.remove('show');
   if(modal.id==='mCard')disposeCall();
+  if(modal.id==='mPhoto')closePhotos();
   if(modal.id==='mDex'&&dexJob){cancelAnimationFrame(dexJob);dexJob=0}
 }
 let dexMode='birds', nearBusy=false, nearLast=0, nearState='', nearRows=[];
@@ -1505,30 +1574,34 @@ if(localRead(nearOpt)===true){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshNearby()});
 document.querySelectorAll('[data-dex]').forEach(btn=>btn.onclick=()=>{dexMode=btn.dataset.dex;openDex()});
-function renderSightings(rows,byPlace){
-  const target=$('dexSightings'), names=new Map(SP.map(sp=>[sp.id,sp.name]));
+const sayDate=d=>d?d.split('-').reverse().join('/'):'Date not recorded';
+const newest=rows=>[...rows].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+// Latest named place for each spotted bird, for its picture in All.
+function spottedPlaces(rows){
+  const out=new Map(),all=new Map();
+  for(const row of newest(rows))if(row.place){
+    const seen=all.get(row.id)||all.set(row.id,new Set()).get(row.id),key=row.place.toLocaleLowerCase('en-AU');
+    if(!seen.size)out.set(row.id,row.place);
+    seen.add(key);
+  }
+  for(const [id,seen] of all)if(seen.size>1)out.set(id,out.get(id)+' +'+(seen.size-1));
+  return out;
+}
+function renderSightings(rows){
+  const target=$('dexSightings'), known=new Map(SP.map(sp=>[sp.id,sp]));
   target.replaceChildren();
-  const named=rows.filter(row=>names.has(row.id));
+  const named=rows.filter(row=>known.has(row.id));
   if(!named.length){target.textContent='Nothing spotted yet. Tap “We spotted one!” on a bird card.';return}
-  const add=(parent,label,detail)=>{
-    const el=document.createElement('div');el.className='stat';
-    for(const word of [label,detail]){const span=document.createElement('span');span.textContent=word;el.appendChild(span)}
-    parent.appendChild(el);
-  };
-  const sort=(a,b)=>names.get(a.id).localeCompare(names.get(b.id),'en-AU')||String(b.date||'').localeCompare(String(a.date||''));
-  if(byPlace){
-    for(const [label,group] of sightingGroups(named)){
-      const title=document.createElement('h3');title.textContent=label;target.appendChild(title);
-      for(const row of group.sort(sort))add(target,names.get(row.id),row.date?row.date.split('-').reverse().join('/'):'Date not recorded');
-    }
-  }else{
-    const unique=new Map();
-    for(const row of named.sort(sort)){
-      if(!unique.has(row.id))unique.set(row.id,[]);
-      unique.get(row.id).push(row);
-    }
-    for(const [id,birdRows] of unique){
-      const places=[...sightingGroups(birdRows).keys()];add(target,names.get(id),places.join(' · '));
+  for(const [label,group] of sightingGroups(named)){
+    const birds=new Map();
+    for(const row of newest(group))birds.set(row.id,[...(birds.get(row.id)||[]),row]);
+    const title=document.createElement('h3');title.textContent=label+' · '+birds.size;target.appendChild(title);
+    const grid=document.createElement('div');grid.className='grid';target.appendChild(grid);
+    for(const [id,visits] of [...birds].sort(([a],[b])=>known.get(a).name.localeCompare(known.get(b).name,'en-AU'))){
+      const sp=known.get(id),cell=document.createElement('button'),img=document.createElement('img'),when=document.createElement('small');
+      cell.type='button';cell.className='cell';img.width=12;img.height=11;img.alt='';img.src=dexThumb(sp,true);
+      when.textContent=sayDate(visits[0].date)+(visits.length>1?' +'+(visits.length-1):'');
+      cell.append(img,sp.name,when);cell.onclick=()=>{closeModal($('mDex'));openCard(sp)};grid.appendChild(cell);
     }
   }
 }
@@ -1541,17 +1614,18 @@ function openDex(){
   const note=$('dexNote');note.hidden=dexMode!=='scene';note.textContent=localBirds.size?'Recorded within '+BirdsNearby.RADIUS+' km, any time of year. Most recorded first.':'All of Australia. Turn on Nearby to see only birds from your area.';
   const find=every?norm($('dexFind').value):'';
   $('dexFind').hidden=!every;
-  if(every)list.sort((a,b)=>b.seen-a.seen||a.sp.name.localeCompare(b.sp.name,'en-AU'));
+  const rank=x=>x.spotted?0:x.seen?1:2,places=every?spottedPlaces(sightingEntries(store)):new Map();
+  if(every)list.sort((a,b)=>rank(a)-rank(b)||a.sp.name.localeCompare(b.sp.name,'en-AU'));
   $('dexTitle').textContent=`BIRDEX ${every?'':SCENES[scene]+' '}${list.filter(x=>x.seen).length}/${list.length}`;
   g.replaceChildren();modal.classList.add('show');$('dexScroll').scrollTop=0;
   const sightings=sightingEntries(store), total=new Set(sightings.map(x=>x.id)).size;
   $('dexTotal').textContent=total+' species spotted across all stops';
   document.querySelectorAll('[data-dex]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.dex===dexMode)));
-  $('dexSightings').hidden=!['all','place'].includes(dexMode);
+  $('dexSightings').hidden=dexMode!=='place';
   $('dexNearby').hidden=dexMode!=='nearby';
   g.style.display=every||dexMode==='scene'?'':'none';
   if(dexMode==='nearby'){$('dexTitle').textContent='NEARBY BIRDS';renderNearby();refreshNearby();return}
-  if(!every&&dexMode!=='scene'){$('dexTitle').textContent=dexMode==='all'?'ALL SIGHTINGS':'BY PLACE';renderSightings(sightings,dexMode==='place');return}
+  if(!every&&dexMode!=='scene'){$('dexTitle').textContent='BY PLACE';renderSightings(sightings);return}
   const count=list.length;
   if(find)list.splice(0,count,...list.filter(x=>norm(x.sp.name).includes(find)||norm(x.sp.sci).includes(find)));
   if(!list.length)g.textContent='No bird by that name yet.';
@@ -1563,14 +1637,15 @@ function openDex(){
     for(let stop=Math.min(i+6,list.length);i<stop;i++){
       const {sp,seen,spotted}=list[i],open=seen||every,cell=document.createElement(open?'button':'div');
       if(open)cell.type='button';
-      if(every&&(i===0||list[i-1].seen!==seen)){
-        const h=document.createElement('h3'),n=list.filter(x=>x.seen===seen).length;h.className='group';
-        h.textContent=(seen?'HEARD OR SPOTTED ':'STILL TO FIND ')+n;f.appendChild(h);
+      if(every&&(i===0||rank(list[i-1])!==rank(list[i]))){
+        const h=document.createElement('h3'),k=rank(list[i]),n=list.filter(x=>rank(x)===k).length;h.className='group';
+        h.textContent=['SPOTTED ','HEARD ','STILL TO FIND '][k]+n;f.appendChild(h);
       }
       cell.className='cell'+(seen?'':' no');
       const img=document.createElement('img');img.width=12;img.height=11;img.alt='';img.src=dexThumb(sp,seen);
       cell.appendChild(img);
       cell.insertAdjacentHTML('beforeend',open?esc(sp.name)+(spotted?' <span class="star">&#9733;</span>':''):'???');
+      if(places.get(sp.id)){const w=document.createElement('small');w.textContent=places.get(sp.id);cell.append(w)}
       if(open)cell.onclick=()=>{closeModal(modal);openCard(sp)};
       f.appendChild(cell);
     }
