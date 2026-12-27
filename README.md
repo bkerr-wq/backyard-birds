@@ -85,4 +85,7 @@ Birdex keeps the scene collection and adds **All sightings** (one row per confir
 - The opening map starts clean. **Show First Nations languages** adds the points and the closer map, and the choice is remembered on the device. `maps-v195.js` stays for phones that still hold v1.9.5.
 - When a new version is stored and ready, a button offers it. Nothing reloads by itself, so listening is never interrupted.
 
+### v1.9.7
+- A content security policy limits the page to its own files, iNaturalist, the Atlas of Living Australia and the font host. A new outside service must be added to the policy in `index.html`, or the browser will block it.
+
 To add a bird: draw or reuse a 12 × 11 grid in `SPR`, add an entry to `SP` using its familiar name, add its scientific name to `SCI`, and add the BirdNET name to `AKA` if it differs. `catalogue.test.cjs` checks each of these.
