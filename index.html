@@ -63,7 +63,7 @@ body.live .badge{background:#ff5a4a;color:#fff}
 .dex-switch{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 4px}.dex-switch button{min-height:44px;flex:1;font:inherit;font-size:8px;color:inherit;background:#e9e0c8;border:2px solid var(--ink);padding:4px}.dex-switch button[aria-pressed=true]{background:var(--gold)}
 #dexNearby .stat{font-size:9px;line-height:1.65}#dexNearby p{font-size:9px;line-height:1.8}#dexNearby button,#log button{min-height:44px;font:inherit;cursor:pointer}#log button{text-align:left}#dexTotal{padding:4px 12px;font-size:8px}#dexSightings h3{font-size:10px;margin:14px 0 6px}#dexSightings .stat{font-size:9px;line-height:1.6}#spotPlace{width:100%;min-height:44px;padding:6px;font:16px system-ui;user-select:auto;-webkit-user-select:auto}
 .cell.no{background:#cfc6ad;color:#7d745e}
-.cell{color:var(--ink)}button.cell{font-family:inherit;font-size:7px;width:100%;min-width:0;overflow-wrap:break-word}#dexFind{margin:6px 12px 4px;min-height:44px;padding:6px 8px;font:16px system-ui;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:0;user-select:auto;-webkit-user-select:auto;touch-action:auto}#dexFind[hidden]{display:none}button.cell.no{color:#443d2e}.panel .sci{font:italic 12px system-ui;margin:-6px 0 8px}#dexGrid .group{grid-column:1/-1;font-size:9px;font-weight:normal;margin:8px 0 0}#dexNearby .stat button{min-height:44px;font:inherit;text-align:left;background:#e9e0c8;border:2px solid var(--ink);color:var(--ink)}
+.cell{color:var(--ink)}button.cell{font-family:inherit;font-size:7px;width:100%;min-width:0;overflow-wrap:break-word}#dexFind{margin:6px 12px 4px;min-height:44px;padding:6px 8px;font:16px system-ui;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:0;user-select:auto;-webkit-user-select:auto;touch-action:auto}#dexFind[hidden]{display:none}#dexNote{margin:0;padding:2px 12px 6px;font-size:8px;line-height:1.7}#nearGrid{margin-top:10px}#nearGrid small{display:block;font-size:6px;margin-top:3px}#dexNearby .near-btns{display:flex;gap:8px}#dexNearby .near-btns button{flex:1;background:#e9e0c8;color:var(--ink);border:2px solid var(--ink);font-size:8px}button.cell.no{color:#443d2e}.panel .sci{font:italic 12px system-ui;margin:-6px 0 8px}#dexGrid .group{grid-column:1/-1;font-size:9px;font-weight:normal;margin:8px 0 0}#dexNearby .stat button{min-height:44px;font:inherit;text-align:left;background:#e9e0c8;border:2px solid var(--ink);color:var(--ink)}
 .cell .star{color:#b8302a}
 .links{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .links a,.links button{display:block;text-align:center;font:inherit;font-size:8px;color:var(--ink);background:#e9e0c8;border:3px solid var(--ink);padding:12px 6px;text-decoration:none;box-shadow:3px 3px 0 rgba(0,0,0,.35);cursor:pointer}
@@ -100,12 +100,12 @@ input[type=range]{width:100%}
 <div class="modal" id="mPlace"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="placeTitle"><button type="button" class="x" data-close>Close</button><h2 id="placeTitle">CURRENT PLACE</h2><p>Set the name for this stop. It labels new confirmed sightings until you change it. Leave blank to clear it.</p><form id="placeForm"><label for="placeInput">Place name</label><input type="text" id="placeInput" maxlength="64" placeholder="e.g. Bellingen"><div class="links"><button type="submit">Save place</button></div></form></div></div>
 
 <div class="modal" id="mCard"><div class="panel" id="card"></div></div>
-<div class="modal" id="mDex"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dexTitle"><header class="dex-head"><h2 id="dexTitle">BIRDEX</h2><button type="button" class="x" data-close>Close</button></header><div class="dex-switch" aria-label="Birdex view"><button type="button" data-dex="birds" aria-pressed="true">All</button><button type="button" data-dex="nearby" aria-pressed="false">Nearby</button><button type="button" data-dex="scene" aria-pressed="false">Scene</button><button type="button" data-dex="all" aria-pressed="false">Spotted</button><button type="button" data-dex="place" aria-pressed="false">Places</button></div><input type="search" id="dexFind" aria-label="Find a bird" placeholder="Find a bird" autocomplete="off" autocorrect="off" spellcheck="false"><div id="dexTotal" aria-live="polite"></div><div class="panel-scroll" id="dexScroll"><div class="grid" id="dexGrid"></div><div id="dexSightings" hidden></div><div id="dexNearby" hidden></div></div></div></div>
+<div class="modal" id="mDex"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dexTitle"><header class="dex-head"><h2 id="dexTitle">BIRDEX</h2><button type="button" class="x" data-close>Close</button></header><div class="dex-switch" aria-label="Birdex view"><button type="button" data-dex="birds" aria-pressed="true">All</button><button type="button" data-dex="nearby" aria-pressed="false">Nearby</button><button type="button" data-dex="scene" aria-pressed="false">Scene</button><button type="button" data-dex="all" aria-pressed="false">Spotted</button><button type="button" data-dex="place" aria-pressed="false">Places</button></div><input type="search" id="dexFind" aria-label="Find a bird" placeholder="Find a bird" autocomplete="off" autocorrect="off" spellcheck="false"><div id="dexTotal" aria-live="polite"></div><p id="dexNote" hidden></p><div class="panel-scroll" id="dexScroll"><div class="grid" id="dexGrid"></div><div id="dexSightings" hidden></div><div id="dexNearby" hidden></div></div></div></div>
 <div class="modal" id="mLog"><div class="panel"><span class="x" data-close>X</span><h2>HEARD TODAY</h2><div id="log"></div>
 <p style="margin-top:12px">Minimum BirdNET score: <span id="thrN">50</span>%</p><input type="range" id="thr" min="20" max="90" step="5" value="50"></div></div>
 <div class="modal" id="mHelp"><div class="panel"><span class="x" data-close>X</span><h2>HOW IT WORKS</h2>
 <!-- Bump this build label and summary whenever the app changes. -->
-<p class="build-info"><strong>v1.9.0</strong> · <time datetime="2026-12-27">27 Dec 2026</time><br>544 Australian birds now have their own drawing, the All tab has a search box, and up to 15 birds can visit at once.</p>
+<p class="build-info"><strong>v1.9.1</strong> · <time datetime="2026-12-27">27 Dec 2026</time><br>Nearby now shows the 50 birds most recorded within 10 km, and the scenes fill with birds from your area.</p>
 <p><label><input id="includeChickens" type="checkbox"> Include chickens</label><br>Checks for a strong chicken match even if the area filter considers it unlikely. BirdNET calls it Red Junglefowl.</p>
 <p>Tap LISTEN. The phone asks to use the microphone and your location. The microphone is required; location is optional.</p>
 <p>The first time, it downloads the BirdNET bird-sound model (about 95 MB the first time; use Wi-Fi) while you have signal. Before going offline, wait until it says LISTENING, then check it again in airplane mode.</p>
@@ -113,11 +113,12 @@ input[type=range]{width:100%}
 <p>Tap the message box to see every bird heard today and change how sure it must be.</p>
 <p>Open BIRDEX, then All, to look through or search the catalogue or mark a bird you saw but didn’t hear. On a bird's card: PLAY CALL, ATLAS OF LIVING AUSTRALIA, and WE SPOTTED ONE! for a real sighting (a red star in the Birdex). Prefer headphones outdoors. Bird matches pause during playback so the app doesn’t hear its own speaker. Magpie and kookaburra calls work offline once this build is loaded; other calls need a connection.</p>
 <p>Tap the place under the clock when you reach a new stop. Bush, Beach and Backyard change the scene, not your place.</p>
+<p>With Nearby on, local birds visit the scene while you aren’t listening. They come from Atlas records and are never saved as heard. Tap LISTEN and only birds the app really hears will land.</p>
 <p>Keep the phone still, screen on, mic facing the trees. Wind and talking make it harder.</p>
 <div class="links"><button type="button" id="exportTrip">Export spotted birds</button></div><p id="tripExportStatus" role="status"></p><p style="font-size:7px">Bird ID: BirdNET+ V3.0, BirdNET-Team. Predictions can be wrong. <a href="models/birdnet-v3/MODEL_LICENSE">Model licence</a> · <a href="models/birdnet-v3/ACCEPTABLE_USE.md">Responsible use</a>.</p>
 </div></div>
 
-<script src="nearby.js?v=1.6.0"></script>
+<script src="nearby-v191.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -270,21 +271,21 @@ const SP=[
 // camp near Nattai NP and Thirlmere Lakes: Atlas of Living Australia records within 10 km, 2015 to 2026
 const CSP='tree log tent ground'.split(' ');
 SP.push(
- {id:'yfhe',name:'Yellow-faced Honeyeater',shape:'art_honeyeater',sc:{},spots:CSP,pal:{H:'#6e6a58',B:'#9a9478',W:'#6e6a50',T:'#6e6a50',K:'#222',E:'#f2d43a',L:'#555'}},
- {id:'spine',name:'Eastern Spinebill',shape:'art_spinebill',sc:{},spots:CSP,pal:{H:'#161616',B:'#c8743a',W:'#5a5a5e',T:'#161616',K:'#222',E:'#c0392b',L:'#444'}},
- {id:'pard',name:'Spotted Pardalote',shape:'art_finch',sc:{},spots:CSP,pal:{H:'#1a1a1a',B:'#f2c83a',W:'#2a2a2a',T:'#c0392b',K:'#222',E:'#fff',L:'#444'}},
- {id:'bell',name:'Bell Miner',shape:'art_honeyeater',sc:{},spots:CSP,pal:{H:'#7a8a3a',B:'#9aaa4a',W:'#6a7a30',T:'#6a7a30',K:'#f2a12e',E:'#c0392b',L:'#e08a2a'}},
- {id:'swallow',name:'Welcome Swallow',shape:'art_swallow',sc:{},spots:['tent','log','ground'],pal:{H:'#c8603a',B:'#e8dccb',W:'#1f2a4a',T:'#1f2a4a',K:'#111',E:'#111',L:'#333'}},
- {id:'yt',name:'Yellow-tufted Honeyeater',shape:'art_honeyeater',sc:{},spots:CSP,pal:{H:'#161616',B:'#e8c22e',W:'#6a7a30',T:'#6a7a30',K:'#111',E:'#f2d43a',L:'#444'}},
- {id:'thorn',name:'Brown Thornbill',shape:'art_finch',sc:{},spots:CSP,pal:{H:'#8a6a48',B:'#c8b89a',W:'#6e5438',T:'#6e5438',K:'#333',E:'#c0392b',L:'#555'}},
- {id:'finch',name:'Red-browed Finch',shape:'art_finch',sc:{},spots:['ground','log','tent'],pal:{H:'#8a8f96',B:'#7a8a3a',W:'#6a7a30',T:'#b8302a',K:'#d8302a',E:'#d8302a',L:'#c09080'}},
- {id:'curra',name:'Pied Currawong',shape:'art_miner',sc:{},spots:CSP,pal:{H:'#141414',B:'#141414',W:'#f4f4f4',T:'#141414',K:'#222',E:'#f2d43a',L:'#222'}},
- {id:'araven',name:'Australian Raven',shape:'art_raven',sc:{},spots:CSP,pal:{H:'#1a1a28',B:'#1a1a28',W:'#2a2a44',T:'#1a1a28',K:'#111',E:'#f5f5f5',L:'#111'}},
- {id:'butcher',name:'Grey Butcherbird',shape:'art_miner',sc:{},spots:CSP,pal:{H:'#161616',B:'#f0f0f0',W:'#7a7e84',T:'#3a3a3a',K:'#9aa0a6',E:'#5a3a2a',L:'#444'}},
- {id:'bronze',name:'Common Bronzewing',shape:'art_dove',sc:{},spots:['ground','log'],pal:{H:'#a8968e',B:'#c6a99b',W:'#b08a3a',T:'#6e5d55',K:'#333',E:'#222',L:'#c0505a'}},
- {id:'bower',name:'Satin Bowerbird',shape:'art_miner',sc:{},spots:CSP,pal:{H:'#1a1e4a',B:'#1a1e4a',W:'#24285a',T:'#1a1e4a',K:'#e8e0a0',E:'#8a5ad8',L:'#c8b890'}},
- {id:'woodduck',name:'Australian Wood Duck',shape:'art_duck',sc:{},spots:['ground'],pal:{H:'#6a4a32',B:'#a8a49c',W:'#7a7470',T:'#2a2a2a',K:'#333',E:'#111',L:'#333'}},
- {id:'owlet',name:'Australian Owlet-nightjar',shape:'art_owl',night:true,sc:{},spots:['tree','log'],pal:{H:'#6a6e74',B:'#8a8e94',W:'#55595f',T:'#c8c4bc',E:'#3a3a3a',P:'#111',K:'#333',L:'#c9b28a'}}
+ {id:'yfhe',name:'Yellow-faced Honeyeater',shape:'art_honeyeater',sc:{yard:2,bush:6},spots:CSP,pal:{H:'#6e6a58',B:'#9a9478',W:'#6e6a50',T:'#6e6a50',K:'#222',E:'#f2d43a',L:'#555'}},
+ {id:'spine',name:'Eastern Spinebill',shape:'art_spinebill',sc:{yard:3,bush:5},spots:CSP,pal:{H:'#161616',B:'#c8743a',W:'#5a5a5e',T:'#161616',K:'#222',E:'#c0392b',L:'#444'}},
+ {id:'pard',name:'Spotted Pardalote',shape:'art_finch',sc:{yard:3,bush:6},spots:CSP,pal:{H:'#1a1a1a',B:'#f2c83a',W:'#2a2a2a',T:'#c0392b',K:'#222',E:'#fff',L:'#444'}},
+ {id:'bell',name:'Bell Miner',shape:'art_honeyeater',sc:{yard:1,bush:4},spots:CSP,pal:{H:'#7a8a3a',B:'#9aaa4a',W:'#6a7a30',T:'#6a7a30',K:'#f2a12e',E:'#c0392b',L:'#e08a2a'}},
+ {id:'swallow',name:'Welcome Swallow',shape:'art_swallow',sc:{yard:6,beach:5,bush:3},spots:['tent','log','ground'],pal:{H:'#c8603a',B:'#e8dccb',W:'#1f2a4a',T:'#1f2a4a',K:'#111',E:'#111',L:'#333'}},
+ {id:'yt',name:'Yellow-tufted Honeyeater',shape:'art_honeyeater',sc:{bush:2},spots:CSP,pal:{H:'#161616',B:'#e8c22e',W:'#6a7a30',T:'#6a7a30',K:'#111',E:'#f2d43a',L:'#444'}},
+ {id:'thorn',name:'Brown Thornbill',shape:'art_finch',sc:{yard:4,bush:6,beach:1},spots:CSP,pal:{H:'#8a6a48',B:'#c8b89a',W:'#6e5438',T:'#6e5438',K:'#333',E:'#c0392b',L:'#555'}},
+ {id:'finch',name:'Red-browed Finch',shape:'art_finch',sc:{yard:3,bush:5},spots:['ground','log','tent'],pal:{H:'#8a8f96',B:'#7a8a3a',W:'#6a7a30',T:'#b8302a',K:'#d8302a',E:'#d8302a',L:'#c09080'}},
+ {id:'curra',name:'Pied Currawong',shape:'art_miner',sc:{yard:5,bush:6},spots:CSP,pal:{H:'#141414',B:'#141414',W:'#f4f4f4',T:'#141414',K:'#222',E:'#f2d43a',L:'#222'}},
+ {id:'araven',name:'Australian Raven',shape:'art_raven',sc:{yard:5,bush:5,beach:1},spots:CSP,pal:{H:'#1a1a28',B:'#1a1a28',W:'#2a2a44',T:'#1a1a28',K:'#111',E:'#f5f5f5',L:'#111'}},
+ {id:'butcher',name:'Grey Butcherbird',shape:'art_miner',sc:{yard:5,bush:4},spots:CSP,pal:{H:'#161616',B:'#f0f0f0',W:'#7a7e84',T:'#3a3a3a',K:'#9aa0a6',E:'#5a3a2a',L:'#444'}},
+ {id:'bronze',name:'Common Bronzewing',shape:'art_dove',sc:{bush:4},spots:['ground','log'],pal:{H:'#a8968e',B:'#c6a99b',W:'#b08a3a',T:'#6e5d55',K:'#333',E:'#222',L:'#c0505a'}},
+ {id:'bower',name:'Satin Bowerbird',shape:'art_miner',sc:{yard:1,bush:4},spots:CSP,pal:{H:'#1a1e4a',B:'#1a1e4a',W:'#24285a',T:'#1a1e4a',K:'#e8e0a0',E:'#8a5ad8',L:'#c8b890'}},
+ {id:'woodduck',name:'Australian Wood Duck',shape:'art_duck',sc:{yard:4},spots:['ground'],pal:{H:'#6a4a32',B:'#a8a49c',W:'#7a7470',T:'#2a2a2a',K:'#333',E:'#111',L:'#333'}},
+ {id:'owlet',name:'Australian Owlet-nightjar',shape:'art_owl',night:true,sc:{bush:4},spots:['tree','log'],pal:{H:'#6a6e74',B:'#8a8e94',W:'#55595f',T:'#c8c4bc',E:'#3a3a3a',P:'#111',K:'#333',L:'#c9b28a'}}
 );
 // v1.7.0: most-recorded birds around Melbourne, Sydney and Brisbane (Atlas of Living Australia, 25 km, Dec 2026)
 SP.push(
@@ -844,9 +845,10 @@ const GENERIC=[[/owl|boobook|frogmouth|nightjar/i,'owl'],[/eagle|kite|falcon|haw
   [/fairy-?wren|emu-?wren/i,'art_wren'],[/swallow|martin|swift/i,'art_swallow'],[/fantail/i,'art_fantail'],[/honeyeater|friarbird|spinebill/i,'art_honeyeater'],[/raven|\bcrow\b/i,'art_raven'],
   [/wren|thornbill|pardalote|finch|robin|silvereye|warbler|gerygone|whistler|weebill|munia|pipit|grassbird|cisticola/i,'small']];
 const genericShape=name=>(GENERIC.find(([re])=>re.test(name))||[0,'med'])[1];
+function sketchBird(name,sci){return {id:'x_'+norm(name),name,sci,shape:genericShape(name),
+     sc:{},spots:['tree','log','tent','ground','fence','hoist','sand','rock','post','dune','bath'],pal:hashPal(name),gen:true}}
 function addExtra(name,sci){const id='x_'+norm(name);let s=SP.find(x=>x.id===id);if(s)return s;
-  s={id,name,sci,shape:genericShape(name),
-     sc:{},spots:['tree','log','tent','ground','fence','hoist','sand','rock','post','dune','bath'],pal:hashPal(name),gen:true};
+  s=sketchBird(name,sci);
   SP.push(s);store.extra[id]={name,sci};save();return s}
 // BirdNET uses eBird names; these have different Australian names
 const AKA={manedduck:'australianwoodduck',redbrowedfiretail:'redbrowedfinch',greatcrestedtern:'crestedtern',pacifickoel:'easternkoel',australiangoldenwhistler:'goldenwhistler',scarletmyzomela:'scarlethoneyeater',orientaldollarbird:'dollarbird',australianrufousfantail:'rufousfantail',purpleswamphen:'australasianswamphen',redjunglefowl:'chicken',westernbarnowl:'barnowl',easternbarnowl:'barnowl',easternosprey:'osprey',fareasterncurlew:'easterncurlew',westerncattleegret:'easterncattleegret',easternshriketit:'crestedshriketit',blackwingedstilt:'piedstilt',australianzebrafinch:'zebrafinch',rockpigeon:'rockdove'};
@@ -1051,10 +1053,11 @@ function spriteCanvas(sp,scale,ghost){
 
 // ---------- birds ----------
 let birds=[];const tags=new Map();
+let localBirds=new Map(),visitT=1.5;const VISITORS=9;
 function pickSpecies(h){
   const dark=darkness(h),night=dark>.6,dawn=h>=5&&h<8;
-  const here=SP.filter(s=>s.sc[scene]&&!s.gen);let pool=here.filter(s=>night?(s.night||Math.random()<.12):(!s.night||Math.random()<.03));if(!pool.length)pool=here;
-  let tot=0;const ws=pool.map(s=>{let w=s.sc[scene]*(dawn&&s.dawn?s.dawn:1);tot+=w;return w});
+  const here=SP.filter(s=>s.sc[scene]&&!s.gen&&localBirds.has(s.id));let pool=here.filter(s=>night?(s.night||Math.random()<.12):(!s.night||Math.random()<.03));if(!pool.length)pool=here;
+  let tot=0;const ws=pool.map(s=>{let w=s.sc[scene]*Math.sqrt(localBirds.get(s.id))*(dawn&&s.dawn?s.dawn:1);tot+=w;return w});
   let v=Math.random()*tot;for(let i=0;i<pool.length;i++){v-=ws[i];if(v<=0)return pool[i]}return pool[0];
 }
 function freePerch(sp){
@@ -1081,7 +1084,15 @@ function record(sp,d,conf,real,location){
   if(!sp.sc[scene]&&!(homes[sp.id]||[]).includes(scene))homes[sp.id]=[...(homes[sp.id]||[]),scene];
   save();return isNew;
 }
+// While the app isn't listening, birds the Atlas records nearby drop in. They are never logged as heard.
+function visit(dt){
+  if(live||starting||!localBirds.size||(visitT-=dt)>0)return;
+  visitT=2+Math.random()*4;
+  if(birds.filter(b=>b.state!=='out').length>=VISITORS)return;
+  const sp=pickSpecies(hourF(now()));if(sp)land(sp,false);
+}
 function update(dt){
+  visit(dt);
   for(const b of birds){
     b.t+=dt;
     if(b.state==='in'||b.state==='out'){
@@ -1234,7 +1245,8 @@ function releaseMic(){
   wi=filled=sinceLast=resPos=level=0;
   $('mode').textContent='READY';$('lst').textContent='READY';$('bLive').textContent='LISTEN';$('bLive').classList.remove('on');
 }
-function stopLive(){releaseMic();$('ticker').textContent='Stopped. Tap LISTEN to hear real birds.'}
+function stopLive(){releaseMic();$('ticker').textContent='Stopped. '+idleText()}
+function idleText(){return localBirds.size?'Visitors are birds recorded near you. Tap LISTEN to hear real ones.':'Tap LISTEN to hear real birds.'}
 function fail(msg){releaseMic();setProg(null);$('ticker').textContent=msg;$('bLive').disabled=false}
 
 // ---------- UI ----------
@@ -1424,31 +1436,41 @@ function closeModal(modal){
   if(modal.id==='mDex'&&dexJob){cancelAnimationFrame(dexJob);dexJob=0}
 }
 let dexMode='birds', nearBusy=false, nearLast=0, nearState='', nearRows=[];
-const nearOpt=KEY+'-nearby-v1', nearCache=nearOpt+'-cache';
+// v2 asks again: the area sent is finer than v1's (about 2 km instead of 11 km).
+const NEAR_TOP=50,nearOpt=KEY+'-nearby-v2', nearCache=nearOpt+'-cache';
+try{localStorage.removeItem(KEY+'-nearby-v1');localStorage.removeItem(KEY+'-nearby-v1-cache')}catch(_){}
 function localRead(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(_){return null}}
 function localWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(_){}}
+let nearFind=null;
+function useNearby(rows){
+  nearRows=rows;nearFind=BirdsNearby.matcher(SP.filter(sp=>!sp.gen));
+  localBirds=BirdsNearby.localCounts(rows,nearFind);
+  if(!live&&!starting)$('ticker').textContent=idleText();
+}
 function renderNearby(){
   const box=$('dexNearby'), on=localRead(nearOpt)===true;
   box.replaceChildren();
-  const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;box.append(e);return e};
-  add('p',nearState||(on?'Looking up birds for this area…':'Choose to share an approximate area with the Atlas. Your precise GPS stays on this phone.'));
-  if(!on){
-    const b=add('button','Show birds near me');b.type='button';b.onclick=()=>{localWrite(nearOpt,true);refreshNearby(true)};return;
+  const add=(to,tag,t)=>{const e=document.createElement(tag);e.textContent=t;to.append(e);return e};
+  add(box,'p',on?nearState||'Looking up birds for this area…':'See the '+NEAR_TOP+' birds most recorded within '+BirdsNearby.RADIUS+' km, and fill the scenes with local birds. This sends your rough area, rounded to about 2 km, to the Atlas of Living Australia. Your exact GPS stays on this phone.');
+  const bar=add(box,'div','');bar.className='near-btns';
+  const button=(t,go)=>{const b=add(bar,'button',t);b.type='button';b.onclick=go;return b};
+  if(!on){button('Show birds near me',()=>{localWrite(nearOpt,true);refreshNearby(true)});return}
+  button('Refresh',()=>refreshNearby(true)).disabled=nearBusy;
+  button('Turn off',()=>{localWrite(nearOpt,false);try{localStorage.removeItem(nearCache)}catch(_){}nearState='';useNearby([]);birds.forEach(b=>{if(!live&&b.state!=='out')leave(b)});renderNearby()});
+  const grid=add(box,'div','');grid.className='grid';grid.id='nearGrid';
+  for(const row of nearRows.slice(0,NEAR_TOP)){
+    const sp=nearFind(row)||SP.find(x=>x.id==='x_'+norm(row.name))||sketchBird(row.name,row.scientific),cell=add(grid,'button','');
+    cell.type='button';cell.className='cell';
+    const img=document.createElement('img');img.width=12;img.height=11;img.alt='';img.src=dexThumb(sp,true);cell.append(img,sp.name);
+    if(store.spot[sp.id])cell.insertAdjacentHTML('beforeend',' <span class="star">&#9733;</span>');
+    add(cell,'small',store.seen[sp.id]?'HEARD':row.count.toLocaleString('en-AU')+' records');
+    cell.onclick=()=>{closeModal($('mDex'));openCard(SP.includes(sp)?sp:addExtra(sp.name,sp.sci))};
   }
-  for(const row of nearRows){
-    const entry=add('div','');entry.className='stat';
-    const n=document.createElement('span'), sc=document.createElement('span');sc.textContent=row.scientific===row.name?'':row.scientific;
-    const sci=row.scientific.replace(/ \([^)]*\)/g,''),sp=SP.find(x=>x.sci===sci)||findSp(row.name);
-    if(sp){const b=document.createElement('button');b.type='button';b.textContent=row.name;b.onclick=()=>{closeModal($('mDex'));openCard(sp)};n.append(b)}
-    else n.textContent=row.name;
-    entry.append(n,sc);
-  }
-  const refresh=add('button','Refresh nearby');refresh.type='button';refresh.disabled=nearBusy;refresh.onclick=()=>refreshNearby(true);
-  const off=add('button','Turn off nearby');off.type='button';off.onclick=()=>{localWrite(nearOpt,false);try{localStorage.removeItem(nearCache)}catch(_){}nearState='';nearRows=[];renderNearby()};
 }
+const nearText='The birds most recorded within '+BirdsNearby.RADIUS+' km, across all years and seasons. Atlas records, not your sightings.';
 async function refreshNearby(force=false){
   if(nearBusy||localRead(nearOpt)!==true||(!force&&Date.now()-nearLast<300000))return;
-  nearBusy=true;nearLast=Date.now();nearRows=[];nearState='Looking up birds for this area…';renderNearby();
+  nearBusy=true;nearLast=Date.now();nearState='Looking up birds for this area…';renderNearby();
   const cache=localRead(nearCache);
   let cell=null;
   try{
@@ -1457,26 +1479,30 @@ async function refreshNearby(force=false){
     cell=BirdsNearby.areaCell(gps.coords.latitude,gps.coords.longitude);
     if(!cell||localRead(nearOpt)!==true)return;
     if(!force&&cache?.key===cell.key&&Array.isArray(cache.rows)&&Date.now()-cache.time<21600000&&navigator.onLine!==false){
-      nearRows=cache.rows;nearState='Atlas records near this area · saved within the last six hours. Not sightings.';
+      useNearby(cache.rows);nearState=nearText;
     }else{
-      const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),7000);
+      const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),25000);
       try{
         const res=await fetch(BirdsNearby.atlasURL(cell),{credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});
         if(!res.ok)throw Error('Atlas unavailable');
         const rows=BirdsNearby.atlasRows(await res.json());
         if(localRead(nearOpt)!==true)return;
-        nearRows=rows;nearState=rows.length?'Atlas records near this area · not sightings.':'No Atlas records returned. You can still browse Scene or Listen.';
+        useNearby(rows);nearState=rows.length?nearText:'No Atlas records here. You can still browse Scene or Listen.';
         if(rows.length)localWrite(nearCache,{key:cell.key,time:Date.now(),rows});
       }finally{clearTimeout(timer)}
     }
   }catch(_){
     if(localRead(nearOpt)!==true)return;
     if(cache?.key&&(!cell||cache.key===cell.key)&&Array.isArray(cache.rows)){
-      nearRows=cache.rows;nearState='Saved Atlas list from your last lookup. Current area not verified.';
+      useNearby(cache.rows);nearState='Showing your last saved area. Couldn’t check where you are now.';
     }else{nearState='Nearby is unavailable. Check location or connection, or browse Scene.';}
   }finally{nearBusy=false;if(localRead(nearOpt)===true)renderNearby()}
 }
-if(localRead(nearOpt)===true)refreshNearby();
+if(localRead(nearOpt)===true){
+  const saved=localRead(nearCache);
+  if(Array.isArray(saved?.rows)){useNearby(saved.rows);nearState=nearText}
+  refreshNearby();
+}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshNearby()});
 document.querySelectorAll('[data-dex]').forEach(btn=>btn.onclick=()=>{dexMode=btn.dataset.dex;openDex()});
 function renderSightings(rows,byPlace){
@@ -1510,7 +1536,9 @@ function openDex(){
   const modal=$('mDex'),g=$('dexGrid');
   if(dexJob)cancelAnimationFrame(dexJob);
   const every=dexMode==='birds';
-  const list=SP.filter(sp=>every||inScene(sp,scene,store)).map(sp=>({sp,seen:!!(store.seen[sp.id]||store.spot[sp.id]),spotted:!!store.spot[sp.id]}));
+  const list=SP.filter(sp=>every||(inScene(sp,scene,store)&&(!localBirds.size||localBirds.has(sp.id)||store.seen[sp.id]||store.spot[sp.id]))).map(sp=>({sp,seen:!!(store.seen[sp.id]||store.spot[sp.id]),spotted:!!store.spot[sp.id]}));
+  if(!every&&localBirds.size)list.sort((a,b)=>(localBirds.get(b.sp.id)||0)-(localBirds.get(a.sp.id)||0));
+  const note=$('dexNote');note.hidden=dexMode!=='scene';note.textContent=localBirds.size?'Recorded within '+BirdsNearby.RADIUS+' km, any time of year. Most recorded first.':'All of Australia. Turn on Nearby to see only birds from your area.';
   const find=every?norm($('dexFind').value):'';
   $('dexFind').hidden=!every;
   if(every)list.sort((a,b)=>b.seen-a.seen||a.sp.name.localeCompare(b.sp.name,'en-AU'));
@@ -1586,7 +1614,7 @@ function loop(ts){const dt=Math.min(.1,(ts-prev)/1000);prev=ts;frame++;
 addEventListener('resize',layout);
 layout();
 $('clockTime').textContent=fmt(now());
-function setScene(sc){if(!Object.hasOwn(SCENES,sc)||sc===scene)return;scene=sc;try{localStorage.setItem(KEY+'-scene',sc)}catch(e){}birds=[];tags.forEach(el=>el.remove());tags.clear();layout();if(!live)$('ticker').innerHTML='<b>NOW SHOWING: </b>'+SCENES[sc];document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===sc));$('clockTime').textContent=fmt(now())}
+function setScene(sc){if(!Object.hasOwn(SCENES,sc)||sc===scene)return;scene=sc;try{localStorage.setItem(KEY+'-scene',sc)}catch(e){}birds=[];tags.forEach(el=>el.remove());tags.clear();layout();if(!live)$('ticker').innerHTML='<b>NOW SHOWING: </b>'+SCENES[sc]+(localBirds.size?'<br>'+idleText():'');document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===sc));$('clockTime').textContent=fmt(now())}
 document.querySelectorAll('#views button').forEach(b=>{b.classList.toggle('on',b.dataset.v===scene);b.onclick=()=>setScene(b.dataset.v)});
 // keep the model and page on the phone for no-signal use
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -49,4 +49,10 @@ Birdex keeps the scene collection and adds **All sightings** (one row per confir
 - Up to 15 birds can be on screen at once (was 7), set by `MAX_BIRDS`. Each scene needs at least that many landing spots.
 - 121 catalogued birds are missing from the area model, so with location on they need a BirdNET score of at least 90%.
 
+### v1.9.1
+- **Nearby** is opt-in and shows the 50 birds most recorded within 10 km in the Atlas of Living Australia, with drawings and record counts.
+- With Nearby on, the **Scene** tab lists only birds recorded in your area that suit that habitat, including migrants from any season. Species with very few records for the area are left out.
+- While the app is not listening, up to 9 local birds visit the scene. They are never saved as heard. While listening, only birds the app hears will land.
+- The area sent to the Atlas is rounded to 0.02 degrees (about 2 km; it was about 11 km), so the app asks for permission again. The last list is kept for offline use.
+
 To add a bird: draw or reuse a 12 × 11 grid in `SPR`, add an entry to `SP` using its familiar name, add its scientific name to `SCI`, and add the BirdNET name to `AKA` if it differs. `catalogue.test.cjs` checks each of these.
