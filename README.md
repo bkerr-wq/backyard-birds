@@ -82,6 +82,7 @@ Birdex keeps the scene collection and adds **All sightings** (one row per confir
 
 ### v1.9.6
 - The app now asks the host for the current page each time, instead of accepting a browser copy up to 10 minutes old. It also checks when you return to it.
+- The opening map starts clean. **Show First Nations languages** adds the points and the closer map, and the choice is remembered on the device. `maps-v195.js` stays for phones that still hold v1.9.5.
 - When a new version is stored and ready, a button offers it. Nothing reloads by itself, so listening is never interrupted.
 
 To add a bird: draw or reuse a 12 × 11 grid in `SPR`, add an entry to `SP` using its familiar name, add its scientific name to `SCI`, and add the BirdNET name to `AKA` if it differs. `catalogue.test.cjs` checks each of these.
