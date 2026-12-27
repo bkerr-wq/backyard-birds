@@ -14,7 +14,7 @@ test('perched bird labels are readable and stay longer',()=>{
  assert.ok(page.includes('},7200)'));assert.ok(page.includes('font-size:clamp(10px,2.8vw,13px)'));
 });
 test('Help identifies the currently loaded build and what changed',()=>{
- assert.match(page,/id="mHelp"[\s\S]*?HOW IT WORKS<\/h2>[\s\S]*?<p class="build-info"><strong>v1\.9\.4<\/strong> · <time datetime="2026-12-27">27 Dec 2026<\/time><br>[^<]+<\/p>/);
+ assert.match(page,/id="mHelp"[\s\S]*?HOW IT WORKS<\/h2>[\s\S]*?<p class="build-info"><strong>v1\.9\.5<\/strong> · <time datetime="2026-12-27">27 Dec 2026<\/time><br>[^<]+<\/p>/);
 });
 test('three familiar birds have distinct, valid 12-pixel silhouettes',()=>{
  const source=page.slice(page.indexOf('const SPR='),page.indexOf('const SP='));

@@ -74,4 +74,10 @@ Birdex keeps the scene collection and adds **All sightings** (one row per confir
 - **First Nations names** on each bird card opens names with their language and source. They are looked up live in the Atlas when tapped and never saved, so changes made by communities there carry through. Only names the Atlas marks as traditional knowledge, with an identified language, are shown.
 - Language names and codes come from AIATSIS Austlang (CC BY 4.0). The AIATSIS map of Indigenous Australia is not used here, as it needs a licence.
 
+### v1.9.5
+- The opening map shows 840 First Nations languages as points. Tap it for a closer map with names, or search all 1,209 listed languages. It works offline.
+- Names, codes and points are from the [AIATSIS Austlang dataset](https://data.gov.au/data/dataset/austlang-dataset-001) (CC BY 4.0). Capitals and footnote marks were tidied and points rounded to two decimals. 369 languages have no published point, so search lists them without one.
+- Points are approximate and are not boundaries. The app does not say whose Country someone is on. The AIATSIS map of Indigenous Australia is still not used, as it needs a licence.
+- `maps-v194.js` stays for phones that still hold the older page.
+
 To add a bird: draw or reuse a 12 × 11 grid in `SPR`, add an entry to `SP` using its familiar name, add its scientific name to `SCI`, and add the BirdNET name to `AKA` if it differs. `catalogue.test.cjs` checks each of these.
