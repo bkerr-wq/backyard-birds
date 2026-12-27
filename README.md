@@ -43,4 +43,10 @@ Birdex keeps the scene collection and adds **All sightings** (one row per confir
 - 25 new silhouettes, including emu, cassowary, crane, goose, grebe, stilt, avocet, barn owl, budgerigar and cockatiel.
 - 22 catalogued birds are missing from the area model, so with location on they still need a BirdNET score of at least 90%.
 
+### v1.9.0
+- The catalogue grows from 200 to 544 drawn birds, all of them Australian birds that the BirdNET model can name. Eight new silhouettes, including quail, godwit, nightjar and grasswren. Close relatives share a silhouette and differ by colour.
+- The **All** tab has a search box for common or scientific names.
+- Up to 15 birds can be on screen at once (was 7), set by `MAX_BIRDS`. Each scene needs at least that many landing spots.
+- 121 catalogued birds are missing from the area model, so with location on they need a BirdNET score of at least 90%.
+
 To add a bird: draw or reuse a 12 × 11 grid in `SPR`, add an entry to `SP` using its familiar name, add its scientific name to `SCI`, and add the BirdNET name to `AKA` if it differs. `catalogue.test.cjs` checks each of these.

@@ -11,7 +11,7 @@ function load(saved={},scene='bush'){
 }
 test('every catalogued bird is reachable from its BirdNET label',()=>{
   const {SP,findSp}=load(),app={'Ninox boobook':'Southern Boobook','Thalasseus bergii':'Crested Tern','Chenonetta jubata':'Australian Wood Duck'};
-  assert.equal(new Set(SP.map(s=>s.id)).size,200);
+  assert.equal(new Set(SP.map(s=>s.id)).size,544);
   for(const sp of SP){
     const row=labels.find(r=>r[2]===sp.sci)||(sp.id==='boobook'&&['','','Ninox boobook','Southern Boobook'])||(sp.id==='tern'&&['','','Thalasseus bergii','Crested Tern']);
     assert.ok(row,sp.name+' '+sp.sci);
@@ -55,4 +55,16 @@ test('location filter recognises birds whose scientific name changed',()=>{
   vm.runInContext('let geoIndex,geoNames;'+worker.slice(worker.indexOf('const plain='),worker.indexOf('// Keep the wild-bird'))+'geoIndex=new Map(rows.map((r,i)=>[r[0],i]));geoNames=new Map(rows.map((r,i)=>[plain(r[1]),i]));this.slot=geoSlot',context);
   for(const [now,name,before] of [['Spilopelia chinensis','Spotted Dove','Streptopelia chinensis'],['Zanda funerea','Yellow-tailed Black-Cockatoo','Calyptorhynchus funereus'],['Icthyophaga leucogaster','White-bellied Sea Eagle','Haliaeetus leucogaster']])assert.equal(rows[context.slot(now,name)]?.[0],before,name);
   assert.equal(context.slot('Nothing here','Not A Bird'),undefined);
+});
+test('every scene has a landing spot for each bird allowed on screen',()=>{
+  const max=+page.match(/const MAX_BIRDS=(\d+)/)[1];assert.equal(max,15);
+  const ctx=new Proxy({},{get:(o,k)=>k in o?o[k]:()=>({addColorStop(){}}),set:(o,k,v)=>(o[k]=v,true)});
+  for(const [w,h] of [[390,844],[375,667],[1024,768]])for(const scene of ['yard','beach','bush']){
+    const context=vm.createContext({scene,W:128,perches:[],windows:[],anim:{},fg:{getContext:()=>ctx},stars:[],clouds:[]});
+    const H=Math.max(190,Math.min(300,Math.round(128*h/w))),G=H-78,F=G-26;Object.assign(context,{H,G,F,HZ:F-20});
+    const helpers=page.slice(page.indexOf('function rng('),page.indexOf('function layout('))+page.slice(page.indexOf('function disc('),page.indexOf('// ---------- sprite drawing'));
+    vm.runInContext(helpers+';buildFg();',context);
+    assert.ok(context.perches.length>=max,scene+' '+context.perches.length);
+    assert.equal(new Set(context.perches.map(p=>p.x+','+p.y)).size,context.perches.length,scene);
+  }
 });
